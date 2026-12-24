@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http"
-import { dispatch } from "./dispatch.ts"
+import { dispatch } from "./dispatch.js"
 
 const routes: Record<string, string> = {
   "GET /api/auth/me": "me",

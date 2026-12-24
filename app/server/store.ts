@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
-import { hasDatabase, ready, sql } from "./db.ts"
+import { hasDatabase, ready, sql } from "./db.js"
 
 export type UserRole = "admin" | "user"
 

@@ -1,3 +1,3 @@
-import { vercel } from "../../server/vercel.ts"
+import { vercel } from "../../server/vercel.js"
 
 export default vercel("register")

@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http"
-import { dispatch } from "./dispatch.ts"
+import { dispatch } from "./dispatch.js"
 
 function cookieHeader(value: string | string[] | undefined) {
   if (Array.isArray(value)) return value.join("; ")

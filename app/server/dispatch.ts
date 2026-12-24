@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
-import { hashPassword, verifyPassword } from "./password.ts"
-import { clearCookie, readSession, sessionCookie } from "./session.ts"
+import { hashPassword, verifyPassword } from "./password.js"
+import { clearCookie, readSession, sessionCookie } from "./session.js"
 import {
   adminOverview,
   deleteAnyScenario,
@@ -16,7 +16,7 @@ import {
   setUserRole,
   type StoredUser,
   type UserRole,
-} from "./store.ts"
+} from "./store.js"
 
 export type Result = { status: number; body: unknown; cookies?: string[] }
 

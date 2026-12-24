@@ -1,0 +1,7 @@
+node_modules
+dist
+app/data/store.json
+app/data/*.json
+.env
+*.tsbuildinfo
+

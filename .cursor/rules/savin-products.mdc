@@ -1,0 +1,31 @@
+---
+description: Loại hình tiết kiệm của ngân hàng mẫu Savin
+alwaysApply: true
+---
+
+# Loại hình ngân hàng mẫu
+
+Mỗi loại hình là một cách tính, không phải tên sản phẩm của ngân hàng thật.
+
+1. Không kỳ hạn — gửi hoặc rút linh hoạt, lãi thấp.
+2. Có kỳ hạn, nhận lãi cuối kỳ.
+3. Có kỳ hạn, nhận lãi trước.
+4. Có kỳ hạn, nhận lãi hàng tháng.
+5. Có kỳ hạn, nhận lãi hàng quý.
+6. Online — cùng cách tính với loại có kỳ hạn, khác mức lãi mẫu và điều kiện.
+7. Bậc thang — lãi đổi theo số tiền gửi.
+8. Tích lũy / gửi góp — nộp thêm theo ngày người dùng chọn.
+9. Tái tục lãi kép — hết kỳ, nhập lãi vào gốc rồi sang kỳ mới.
+
+Kỳ hạn mẫu: không kỳ hạn, 1, 3, 6, 12, 18, 24, 36 tháng.
+
+Lãi mặc định chỉ là số mẫu để máy chạy ngay. Người dùng sửa được.
+Mỗi kết quả ghi: số liệu giả lập, không dùng để gửi tiền thật.
+
+Rút trước hạn: áp lãi không kỳ hạn theo quy tắc đã ghi trên trang.
+
+Bổ sung bản mẫu, đã chốt trong `savin-locked.mdc`:
+- Tái tục chỉ gốc, lãi chuyển ra — cạnh tái tục lãi kép.
+- Rút một phần: phần rút nhận lãi không kỳ hạn; phần còn lại giữ kỳ hạn nếu đủ 1.000.000 đồng.
+- Bậc thang áp lãi mới cho toàn bộ số dư.
+- Người dùng tự sửa lãi suất mẫu trên form.

@@ -1,0 +1,35 @@
+---
+description: Quy tắc đã chốt cho máy tính lãi và phần bổ sung bản đầu của Savin
+alwaysApply: true
+---
+
+# Savin — quy tắc đã chốt
+
+## Thứ tự trong ngày
+1. Áp dụng gửi, rút, trả lãi trong ngày.
+2. Lãi ngày = làm tròn đồng số dư sau sự kiện × lãi suất năm / 365.
+3. Ngày tất toán hoặc đáo hạn không tính lãi.
+4. Ngày gửi được tính lãi.
+
+## Lịch và làm tròn
+- Cộng kỳ hạn theo tháng lịch. Ngày 31 sang tháng ngắn thì lấy ngày cuối tháng.
+- Mẫu số luôn 365. Năm nhuận vẫn cộng đủ ngày thực, kể cả 29/2.
+- Làm tròn từng ngày lãi đến đồng, 0,5 lên. Bảng từng kỳ cộng đúng các dòng đã làm tròn.
+
+## Loại hình
+- Bậc thang: khi số dư đổi bậc, lãi mới áp cho toàn bộ số dư trong ngày đó.
+- Nhận lãi trước: ứng lãi trên số mở sổ cho đủ ngày tới đáo hạn. Khoản gửi thêm sau đó tính lãi ngày, trả lúc đáo hạn.
+- Lãi tháng / quý: trả vào ngày kỷ niệm tháng lịch, số dư gốc giữ nguyên.
+- Online: cùng máy với có kỳ hạn; lãi mẫu cao hơn 0,2 điểm phần trăm.
+
+## Rút và tái tục
+- Tất toán hết trước hạn: tính lại cả kỳ theo lãi không kỳ hạn; thu hồi lãi đã ứng hoặc đã trả.
+- Rút một phần trước hạn: phần rút nhận lãi không kỳ hạn theo FIFO; phần còn lại giữ lãi kỳ hạn nếu còn từ 1.000.000 đồng.
+- Tái tục gốc + lãi: nhập lãi vào gốc rồi sang kỳ mới. Ngày đáo hạn kỳ cũ là ngày gửi kỳ mới.
+- Tái tục chỉ gốc: trả lãi ra, giữ gốc, sang kỳ mới.
+- Đáo hạn giữ ngày lịch, không dời cuối tuần.
+
+## Trang
+- Hiện quy tắc đang chạy và dòng nhắc số liệu giả lập.
+- Có nút rút hôm nay còn bao nhiêu.
+- Người dùng sửa lãi suất mẫu. Không lấy lãi thật.

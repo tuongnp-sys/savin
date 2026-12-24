@@ -1,0 +1,62 @@
+import { useState, type FormEvent } from "react"
+import { Link, useNavigate } from "react-router-dom"
+import { CopyText } from "../components/LangText"
+import { copy } from "../lib/copy"
+import { useAccount } from "../lib/account"
+import { useLocale } from "../lib/locale"
+
+export function LoginPage() {
+  const { signIn } = useAccount()
+  const { mode } = useLocale()
+  const navigate = useNavigate()
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [error, setError] = useState(false)
+  const [pending, setPending] = useState(false)
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    setPending(true)
+    setError(false)
+    const code = await signIn(email, password)
+    setPending(false)
+    if (code) {
+      setError(true)
+      return
+    }
+    navigate("/")
+  }
+
+  return (
+    <div className="page sheet">
+      <h1>
+        <CopyText pair={copy.login} stack />
+      </h1>
+      <form className="account-form" onSubmit={(event) => void submit(event)}>
+        <label>
+          <CopyText pair={copy.email} />
+          <input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        </label>
+        <label>
+          <CopyText pair={copy.password} />
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+          />
+        </label>
+        {error && <p className="form-error">{mode === "en" ? copy.badLogin.en : mode === "vi" ? copy.badLogin.vi : `${copy.badLogin.vi} · ${copy.badLogin.en}`}</p>}
+        <button type="submit" disabled={pending}>
+          <CopyText pair={copy.login} />
+        </button>
+      </form>
+      <p>
+        <Link to="/dang-ky">
+          <CopyText pair={copy.register} />
+        </Link>
+      </p>
+    </div>
+  )
+}

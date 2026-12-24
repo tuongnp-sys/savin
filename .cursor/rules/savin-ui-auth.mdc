@@ -1,0 +1,33 @@
+---
+description: Giao diện ba ngôn ngữ và đăng nhập của Savin, viết riêng trong Savin
+alwaysApply: true
+---
+
+# Giao diện và đăng nhập
+
+Viết toàn bộ trong `d:\savin`. Được nhìn Maths để học kiểu làm, không copy repo và không phụ thuộc runtime vào Maths.
+
+## Ba ngôn ngữ
+- `ViewMode`: `vi` | `en` | `bi`
+- Chuỗi giao diện là `{ vi, en }`
+- Nút VI / EN / VI–EN
+- `vi` hiện tiếng Việt, `en` hiện tiếng Anh, `bi` hiện cả hai
+- Khóa lưu chế độ: `savin.viewMode`
+- Mặc định tiếng Việt
+
+## Đăng nhập
+- Form email và mật khẩu, cùng kiểu trang đăng nhập rõ ràng như Maths
+- Cookie phiên `savin_session`, `HttpOnly`, `Path=/`, `SameSite=Lax`
+- Gọi API với `credentials: "include"`
+- `GET /api/auth/me` khi chưa đăng nhập trả `{ user: null }`
+- Savin cho đăng ký tài khoản thường. Không dùng luồng mời học sinh của Maths.
+- Chưa đăng nhập vẫn xem loại hình và chạy giả lập
+- Đã đăng nhập thì lưu được kịch bản
+
+## Màn hình
+Điện thoại và máy tính đều dùng được. Bảng lãi và bảng từng kỳ phải đọc được trên màn hình hẹp.
+Mọi trang giả lập nhắc: đây là số liệu giả lập.
+
+Trang giả lập hiện quy tắc đang chạy, bảng từng kỳ, và nút rút hôm nay còn bao nhiêu.
+So sánh 2–3 kịch bản trên cùng một màn hình.
+Đã đăng nhập thì lưu kịch bản vào tài khoản Savin.

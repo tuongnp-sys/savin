@@ -1,0 +1,32 @@
+---
+description: Savin độc lập với Maths; phạm vi giả lập ngân hàng mẫu
+alwaysApply: true
+---
+
+# Savin — độc lập với Maths
+
+## Tách dự án
+- Code, chat và workspace của Savin nằm ở `d:\savin`.
+- Không sửa `d:\maths`. Không import từ Maths. Không gọi API Maths. Không dùng `maths_session`.
+- Không soạn đề, sách, lab OOP, hay tiến độ học.
+
+## Mục tiêu
+Giúp người dùng hiểu loại hình tiết kiệm và giả lập kịch bản trên một ngân hàng mẫu.
+Số liệu là giả lập. Không lấy lãi suất thật.
+Không gắn số giả vào tên Vikki, BIDV, ACB, Agribank, Sacombank, MB, Techcombank.
+Bảy tên đó chỉ dùng để lấy danh mục loại hình.
+
+## Bản đầu
+- Một ngân hàng mẫu: Savin mẫu
+- Người dùng sửa được lãi suất giả lập
+- Đủ loại hình trong `savin-products.mdc`
+- Gửi thêm bất kỳ ngày nào khi có tiền
+- Tái tục lãi kép
+- So 2–3 kịch bản
+- Việt / Anh / song ngữ
+- Điện thoại và máy tính
+- Xem và giả lập được khi chưa đăng nhập
+- Đăng nhập để lưu kịch bản
+
+## Không làm ở bản đầu
+Lãi suất thật, so sánh 7 ngân hàng thật, chứng chỉ tiền gửi, ngoại tệ, tư vấn gửi ngân hàng nào.

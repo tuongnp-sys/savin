@@ -1,0 +1,26 @@
+---
+description: Quy tắc tính lãi giả lập theo ngày cho Savin
+alwaysApply: true
+---
+
+# Tính lãi giả lập
+
+Một năm = 365 ngày.
+Lãi ngày = số dư đầu ngày × lãi suất năm / 365.
+Tính ngày gửi, không tính ngày tất toán.
+
+Mỗi lần gửi, rút, trả lãi, hoặc đáo hạn là một sự kiện. Xếp theo ngày rồi chạy từng ngày.
+Không dùng một công thức đóng khi ngày nộp không đều.
+
+## Lãi kép
+Hết kỳ, nhập lãi vào gốc rồi sang kỳ mới.
+Không dùng `P(1+r)^n` trừ khi kỳ đúng 1 năm và lãi suất không đổi.
+
+## Gửi góp
+Mỗi khoản nộp tính theo số ngày thực từ ngày nộp đến ngày tính.
+Trong ngày: áp dụng gửi, rút, trả lãi trước; lãi ngày tính trên số dư sau các sự kiện đó. Ngày gửi có lãi, ngày tất toán không có lãi. Chi tiết đã chốt nằm ở `savin-locked.mdc`.
+
+## Làm tròn và đối chiếu
+Làm tròn đến đồng ở bước đã chốt.
+Hiện bảng từng kỳ: ngày, sự kiện, số dư, lãi ngày, lãi cộng dồn.
+Test ít nhất: gửi một lần đúng hạn, gửi góp lệch ngày, rút trước hạn, tái tục hai kỳ.

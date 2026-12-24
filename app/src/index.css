@@ -97,7 +97,24 @@ button, input, select { font: inherit; }
 .auth-avatar { display: flex; justify-content: center; margin: 0.2rem 0 0.8rem; }
 .auth-lead { color: #4d6358; }
 .auth-sheet .account-form, .auth-sheet label { text-align: left; }
-.auth-sheet .account-form button { width: 100%; }
+.auth-sheet .account-form button[type="submit"] { width: 100%; }
+.password-field { position: relative; display: block; }
+.password-field input { padding-right: 2.6rem; }
+.password-toggle {
+  position: absolute;
+  right: 0.2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  background: transparent;
+  color: #1c4a3a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.password-toggle:hover { color: #8a4b12; }
 .admin-shell {
   display: grid;
   grid-template-columns: 240px 1fr;

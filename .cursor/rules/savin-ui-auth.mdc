@@ -21,6 +21,8 @@ Viết toàn bộ trong `d:\savin`. Được nhìn Maths để học kiểu làm
 - Gọi API với `credentials: "include"`
 - `GET /api/auth/me` khi chưa đăng nhập trả `{ user: null }`
 - Savin cho đăng ký tài khoản thường. Không dùng luồng mời học sinh của Maths.
+- Người dùng thường đăng nhập bằng email và mật khẩu đã đăng ký.
+- Admin đăng nhập bằng `ADMIN_EMAIL` và `ADMIN_PASSWORD` trong `.env` hoặc biến môi trường Vercel. Đổi mật khẩu admin tại đó. Email quản trị không đăng ký trên form thường.
 - Chưa đăng nhập vẫn xem loại hình và chạy giả lập
 - Đã đăng nhập thì lưu được kịch bản
 

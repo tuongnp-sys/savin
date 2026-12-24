@@ -1,8 +1,10 @@
-import { randomUUID } from "node:crypto"
-import { hashPassword, verifyPassword } from "./password.js"
+import { randomBytes, randomUUID } from "node:crypto"
+import { hashPassword, sameSecret, verifyPassword } from "./password.js"
 import { clearCookie, readSession, sessionCookie } from "./session.js"
 import {
+  adminEmail,
   adminOverview,
+  adminPassword,
   deleteAnyScenario,
   deleteScenario,
   deleteUser,
@@ -61,6 +63,22 @@ function publicUser(user: { id: string; email: string; role: UserRole }) {
   return { id: user.id, email: user.email, role: user.role }
 }
 
+async function adminAccount() {
+  const email = adminEmail()
+  const existing = await findUserByEmail(email)
+  if (existing) return existing
+  const user: StoredUser = {
+    id: randomUUID(),
+    email,
+    passwordHash: await hashPassword(randomBytes(24).toString("base64url")),
+    role: "admin",
+    createdAt: new Date().toISOString(),
+  }
+  const created = await insertUser(user)
+  if (created) return (await findUserById(user.id)) ?? user
+  return (await findUserByEmail(email)) ?? user
+}
+
 export async function dispatch(
   route: string,
   input: { cookie?: string; body?: unknown; url: string },
@@ -74,6 +92,7 @@ export async function dispatch(
     const email = emailOf(objectOf(input.body).email)
     const password = passwordOf(objectOf(input.body).password)
     if (!email || !password) return { status: 400, body: { error: "invalid" } }
+    if (email === adminEmail()) return { status: 403, body: { error: "reserved" } }
     const user: StoredUser = {
       id: randomUUID(),
       email,
@@ -91,8 +110,16 @@ export async function dispatch(
     const email = emailOf(objectOf(input.body).email)
     const password = passwordOf(objectOf(input.body).password)
     if (!email || !password) return { status: 400, body: { error: "invalid" } }
+    if (email === adminEmail()) {
+      const expected = adminPassword()
+      if (expected.length < 8 || !sameSecret(password, expected)) {
+        return { status: 401, body: { error: "invalid" } }
+      }
+      const admin = await adminAccount()
+      return { status: 200, body: { user: publicUser({ ...admin, role: "admin" }) }, cookies: [sessionCookie(admin.id)] }
+    }
     const user = await findUserByEmail(email)
-    if (!user || !(await verifyPassword(password, user.passwordHash))) {
+    if (!user || user.email === adminEmail() || !(await verifyPassword(password, user.passwordHash))) {
       return { status: 401, body: { error: "invalid" } }
     }
     return { status: 200, body: { user: publicUser(user) }, cookies: [sessionCookie(user.id)] }

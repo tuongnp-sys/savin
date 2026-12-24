@@ -17,8 +17,11 @@ Sao chép `app/.env.example` thành `app/.env`. File `.env` không commit.
 
 - `DATABASE_URL`: chuỗi Neon pooled của Savin. Để trống thì máy local dùng file `data/store.json`.
 - `SESSION_SECRET`: chuỗi ký cookie `savin_session`.
-- `ADMIN_EMAIL`: email quản trị. Đăng ký hoặc đăng nhập bằng email này thì vào được `/quan-tri`.
+- `ADMIN_EMAIL`: email quản trị.
+- `ADMIN_PASSWORD`: mật khẩu quản trị, tối thiểu 8 ký tự. Đổi trong `.env` và trên Vercel khi cần. Email này không đăng ký như tài khoản thường.
 
-Trên Vercel, đặt Root Directory là `app`, rồi thêm `DATABASE_URL`, `SESSION_SECRET` và `ADMIN_EMAIL` trong Environment Variables. GitHub không chứa secret.
+Người dùng thường đăng nhập bằng email và mật khẩu đã đăng ký.
 
-Tài khoản `ADMIN_EMAIL` vào `/quan-tri` để xem tổng quan, người dùng và kịch bản.
+Trên Vercel, đặt Root Directory là `app`, rồi thêm `DATABASE_URL`, `SESSION_SECRET`, `ADMIN_EMAIL` và `ADMIN_PASSWORD` trong Environment Variables. GitHub không chứa secret.
+
+Đăng nhập `ADMIN_EMAIL` với `ADMIN_PASSWORD` rồi vào `/quan-tri` để xem tổng quan, người dùng và kịch bản.

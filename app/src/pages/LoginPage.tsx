@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { AuthAvatar } from "../components/AuthAvatar"
 import { CopyText } from "../components/LangText"
+import { PasswordField } from "../components/PasswordField"
 import { copy } from "../lib/copy"
 import { useAccount } from "../lib/account"
 import { useLocale } from "../lib/locale"
@@ -42,16 +43,7 @@ export function LoginPage() {
           <CopyText pair={copy.email} />
           <input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
         </label>
-        <label>
-          <CopyText pair={copy.password} />
-          <input
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
-        </label>
+        <PasswordField value={password} onChange={setPassword} autoComplete="current-password" />
         {error && <p className="form-error">{mode === "en" ? copy.badLogin.en : mode === "vi" ? copy.badLogin.vi : `${copy.badLogin.vi} · ${copy.badLogin.en}`}</p>}
         <button type="submit" disabled={pending}>
           <CopyText pair={copy.login} />

@@ -43,8 +43,12 @@ type StoreData = {
 
 const file = path.join(process.cwd(), "data", "store.json")
 
-function adminEmail() {
+export function adminEmail() {
   return (process.env.ADMIN_EMAIL || "tuongnp@gmail.com").trim().toLowerCase()
+}
+
+export function adminPassword() {
+  return process.env.ADMIN_PASSWORD?.trim() ?? ""
 }
 
 function asRole(value: unknown): UserRole {

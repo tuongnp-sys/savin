@@ -1,4 +1,4 @@
-import { randomBytes, scrypt, timingSafeEqual } from "node:crypto"
+import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto"
 import { promisify } from "node:util"
 
 const scryptAsync = promisify(scrypt)
@@ -16,4 +16,10 @@ export async function verifyPassword(password: string, stored: string) {
   const previous = Buffer.from(hash, "base64url")
   if (next.length !== previous.length) return false
   return timingSafeEqual(next, previous)
+}
+
+export function sameSecret(left: string, right: string) {
+  const a = createHash("sha256").update(left).digest()
+  const b = createHash("sha256").update(right).digest()
+  return timingSafeEqual(a, b)
 }

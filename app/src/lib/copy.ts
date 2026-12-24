@@ -11,6 +11,7 @@ export const copy = {
   login: { vi: "Đăng nhập", en: "Sign in" },
   register: { vi: "Đăng ký", en: "Register" },
   logout: { vi: "Đăng xuất", en: "Sign out" },
+  switchAccount: { vi: "Đăng nhập bằng email khác", en: "Sign in with another email" },
   accountMenu: { vi: "Tài khoản", en: "Account" },
   adminPage: { vi: "Quản trị", en: "Admin" },
   adminConsole: { vi: "Bảng điều khiển", en: "Control panel" },

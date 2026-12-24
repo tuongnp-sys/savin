@@ -55,17 +55,25 @@ export function AccountMenu() {
       </button>
       {open && (
         <div className="account-pop" role="menu">
-          <strong>{user.email}</strong>
-          <span>
-            <CopyText pair={user.role === "admin" ? copy.adminRole : copy.userRole} />
-          </span>
+          <strong className="account-email">{user.email}</strong>
           {user.role === "admin" && (
-            <Link to="/quan-tri" onClick={() => setOpen(false)}>
+            <Link to="/quan-tri" role="menuitem" onClick={() => setOpen(false)}>
               <CopyText pair={copy.adminPage} />
             </Link>
           )}
           <button
             type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false)
+              void signOut().then(() => navigate("/dang-nhap"))
+            }}
+          >
+            <CopyText pair={copy.switchAccount} />
+          </button>
+          <button
+            type="button"
+            role="menuitem"
             onClick={() => {
               setOpen(false)
               void signOut().then(() => navigate("/dang-nhap"))

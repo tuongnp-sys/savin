@@ -80,18 +80,23 @@ button, input, select { font: inherit; }
   z-index: 5;
   display: grid;
   gap: 0.45rem;
-  min-width: 13rem;
+  width: max-content;
+  min-width: min(16.5rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
   padding: 0.75rem;
   background: #f7fbf8;
   color: #1b2a24;
   border: 1px solid #c9d7cf;
 }
+.account-email { display: block; word-break: break-all; }
 .account-pop button, .account-pop a {
   background: transparent;
   color: #1c4a3a;
   border: 0;
   padding: 0.2rem 0;
   text-align: left;
+  text-decoration: none;
+  white-space: normal;
 }
 .auth-sheet { text-align: center; }
 .auth-avatar { display: flex; justify-content: center; margin: 0.2rem 0 0.8rem; }
@@ -269,7 +274,7 @@ th, td { border-bottom: 1px solid #c9d7cf; padding: 0.4rem 0.45rem; text-align: 
 @media (max-width: 720px) {
   .page, .mast, .banner { padding-left: 1rem; padding-right: 1rem; }
   .move-row { grid-template-columns: 1fr; }
-  .mast-tools { margin-left: 0; }
+  .mast-tools { margin-left: auto; }
   .admin-shell { grid-template-columns: 1fr; }
   .admin-side nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .admin-side nav button { text-align: center; padding: 0.45rem 0.3rem; }

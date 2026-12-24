@@ -2,12 +2,20 @@ import { randomUUID } from "node:crypto"
 import { hashPassword, verifyPassword } from "./password.ts"
 import { clearCookie, readSession, sessionCookie } from "./session.ts"
 import {
+  adminOverview,
+  deleteAnyScenario,
   deleteScenario,
+  deleteUser,
   findUserByEmail,
   findUserById,
   insertScenario,
   insertUser,
+  listAdminScenarios,
+  listAdminUsers,
   listScenarios,
+  setUserRole,
+  type StoredUser,
+  type UserRole,
 } from "./store.ts"
 
 export type Result = { status: number; body: unknown; cookies?: string[] }
@@ -28,14 +36,29 @@ function passwordOf(value: unknown) {
   return value
 }
 
+function idOf(value: unknown) {
+  if (typeof value !== "string" || !/^[0-9a-f-]{36}$/i.test(value)) return null
+  return value
+}
+
 async function actor(cookie: string | undefined) {
   const session = readSession(cookie)
   if (!session) return null
   return findUserById(session.sub)
 }
 
-function publicUser(user: { id: string; email: string }) {
-  return { id: user.id, email: user.email }
+async function requireAdmin(cookie: string | undefined): Promise<StoredUser | Result> {
+  const user = await actor(cookie)
+  if (!user || user.role !== "admin") return { status: 401, body: { error: "forbidden" } }
+  return user
+}
+
+function isResult(value: StoredUser | Result): value is Result {
+  return "status" in value
+}
+
+function publicUser(user: { id: string; email: string; role: UserRole }) {
+  return { id: user.id, email: user.email, role: user.role }
 }
 
 export async function dispatch(
@@ -51,10 +74,17 @@ export async function dispatch(
     const email = emailOf(objectOf(input.body).email)
     const password = passwordOf(objectOf(input.body).password)
     if (!email || !password) return { status: 400, body: { error: "invalid" } }
-    const user = { id: randomUUID(), email, passwordHash: await hashPassword(password) }
+    const user: StoredUser = {
+      id: randomUUID(),
+      email,
+      passwordHash: await hashPassword(password),
+      role: "user",
+      createdAt: new Date().toISOString(),
+    }
     const created = await insertUser(user)
     if (!created) return { status: 409, body: { error: "exists" } }
-    return { status: 200, body: { user: publicUser(user) }, cookies: [sessionCookie(user.id)] }
+    const saved = (await findUserById(user.id)) ?? user
+    return { status: 200, body: { user: publicUser(saved) }, cookies: [sessionCookie(saved.id)] }
   }
 
   if (route === "login") {
@@ -103,7 +133,10 @@ export async function dispatch(
       payload: body.payload,
     }
     await insertScenario(scenario)
-    return { status: 200, body: { scenario: { id: scenario.id, name: scenario.name, createdAt: scenario.createdAt, payload: scenario.payload } } }
+    return {
+      status: 200,
+      body: { scenario: { id: scenario.id, name: scenario.name, createdAt: scenario.createdAt, payload: scenario.payload } },
+    }
   }
 
   if (route === "scenarios.delete") {
@@ -112,6 +145,57 @@ export async function dispatch(
     const id = new URL(input.url, "http://local").searchParams.get("id")
     if (!id) return { status: 400, body: { error: "invalid" } }
     const removed = await deleteScenario(user.id, id)
+    return removed ? { status: 200, body: { ok: true } } : { status: 404, body: { error: "missing" } }
+  }
+
+  if (route === "admin.overview") {
+    const admin = await requireAdmin(input.cookie)
+    if (isResult(admin)) return admin
+    return { status: 200, body: await adminOverview() }
+  }
+
+  if (route === "admin.users.get") {
+    const admin = await requireAdmin(input.cookie)
+    if (isResult(admin)) return admin
+    return { status: 200, body: { users: await listAdminUsers() } }
+  }
+
+  if (route === "admin.users.patch") {
+    const admin = await requireAdmin(input.cookie)
+    if (isResult(admin)) return admin
+    const body = objectOf(input.body)
+    const id = idOf(body.id)
+    const role = body.role === "admin" || body.role === "user" ? body.role : null
+    if (!id || !role) return { status: 400, body: { error: "invalid" } }
+    if (id === admin.id && role !== "admin") return { status: 400, body: { error: "self" } }
+    const target = await findUserById(id)
+    if (!target) return { status: 404, body: { error: "missing" } }
+    await setUserRole(id, role)
+    return { status: 200, body: { ok: true } }
+  }
+
+  if (route === "admin.users.delete") {
+    const admin = await requireAdmin(input.cookie)
+    if (isResult(admin)) return admin
+    const id = idOf(new URL(input.url, "http://local").searchParams.get("id"))
+    if (!id) return { status: 400, body: { error: "invalid" } }
+    if (id === admin.id) return { status: 400, body: { error: "self" } }
+    const removed = await deleteUser(id)
+    return removed ? { status: 200, body: { ok: true } } : { status: 404, body: { error: "missing" } }
+  }
+
+  if (route === "admin.scenarios.get") {
+    const admin = await requireAdmin(input.cookie)
+    if (isResult(admin)) return admin
+    return { status: 200, body: { scenarios: await listAdminScenarios() } }
+  }
+
+  if (route === "admin.scenarios.delete") {
+    const admin = await requireAdmin(input.cookie)
+    if (isResult(admin)) return admin
+    const id = idOf(new URL(input.url, "http://local").searchParams.get("id"))
+    if (!id) return { status: 400, body: { error: "invalid" } }
+    const removed = await deleteAnyScenario(id)
     return removed ? { status: 200, body: { ok: true } } : { status: 404, body: { error: "missing" } }
   }
 

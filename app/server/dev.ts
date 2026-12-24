@@ -9,6 +9,12 @@ const routes: Record<string, string> = {
   "GET /api/scenarios": "scenarios.get",
   "POST /api/scenarios": "scenarios.post",
   "DELETE /api/scenarios": "scenarios.delete",
+  "GET /api/admin/overview": "admin.overview",
+  "GET /api/admin/users": "admin.users.get",
+  "PATCH /api/admin/users": "admin.users.patch",
+  "DELETE /api/admin/users": "admin.users.delete",
+  "GET /api/admin/scenarios": "admin.scenarios.get",
+  "DELETE /api/admin/scenarios": "admin.scenarios.delete",
 }
 
 export function apiMiddleware(req: IncomingMessage, res: ServerResponse, next: (error?: unknown) => void) {

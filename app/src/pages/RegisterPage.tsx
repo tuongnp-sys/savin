@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
+import { AuthAvatar } from "../components/AuthAvatar"
 import { CopyText } from "../components/LangText"
 import { copy } from "../lib/copy"
 import { useAccount } from "../lib/account"
@@ -30,10 +31,14 @@ export function RegisterPage() {
   const message = error === "exists" ? copy.exists : copy.badRegister
 
   return (
-    <div className="page sheet">
+    <div className="page sheet auth-sheet">
+      <AuthAvatar label={copy.register.vi} />
       <h1>
         <CopyText pair={copy.register} stack />
       </h1>
+      <p className="auth-lead">
+        <CopyText pair={copy.registerLead} stack />
+      </p>
       <form className="account-form" onSubmit={(event) => void submit(event)}>
         <label>
           <CopyText pair={copy.email} />
@@ -55,7 +60,7 @@ export function RegisterPage() {
           <CopyText pair={copy.register} />
         </button>
       </form>
-      <p>
+      <p className="auth-switch">
         <Link to="/dang-nhap">
           <CopyText pair={copy.login} />
         </Link>

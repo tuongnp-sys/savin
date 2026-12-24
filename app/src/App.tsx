@@ -5,6 +5,7 @@ import { ComparePage } from "./pages/ComparePage"
 import { HomePage } from "./pages/HomePage"
 import { LoginPage } from "./pages/LoginPage"
 import { RegisterPage } from "./pages/RegisterPage"
+import { AdminPage } from "./pages/AdminPage"
 import { SavedPage } from "./pages/SavedPage"
 import { SimulatePage } from "./pages/SimulatePage"
 import { copy } from "./lib/copy"
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="/kich-ban" element={<SavedPage />} />
         <Route path="/dang-nhap" element={<LoginPage />} />
         <Route path="/dang-ky" element={<RegisterPage />} />
+        <Route path="/quan-tri" element={<AdminPage />} />
         <Route
           path="*"
           element={

@@ -3,5 +3,8 @@ dist
 app/data/store.json
 app/data/*.json
 .env
+.env.local
+app/.env
+app/.env.local
 *.tsbuildinfo
 

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 import { api } from "./api"
 
-export type AccountUser = { id: string; email: string }
+export type AccountUser = { id: string; email: string; role: "admin" | "user" }
 
 type AccountValue = {
   user: AccountUser | null
@@ -17,7 +17,7 @@ function asUser(value: unknown): AccountUser | null {
   if (!value || typeof value !== "object") return null
   const row = value as AccountUser
   if (!row.id || !row.email) return null
-  return { id: row.id, email: row.email }
+  return { id: row.id, email: row.email, role: row.role === "admin" ? "admin" : "user" }
 }
 
 export function AccountProvider({ children }: { children: ReactNode }) {

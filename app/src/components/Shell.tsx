@@ -3,9 +3,11 @@ import type { ReactNode } from "react"
 import { AccountMenu } from "./AccountMenu"
 import { CopyText } from "./LangText"
 import { ViewModeSwitch } from "./ViewModeSwitch"
+import { useAccount } from "../lib/account"
 import { copy } from "../lib/copy"
 
 export function Shell({ children }: { children: ReactNode }) {
+  const { user } = useAccount()
   return (
     <div className="app">
       <header className="mast">
@@ -25,6 +27,11 @@ export function Shell({ children }: { children: ReactNode }) {
           <NavLink to="/kich-ban">
             <CopyText pair={copy.saved} />
           </NavLink>
+          {user?.role === "admin" && (
+            <NavLink to="/quan-tri">
+              <CopyText pair={copy.adminPage} />
+            </NavLink>
+          )}
         </nav>
         <div className="mast-tools">
           <ViewModeSwitch />

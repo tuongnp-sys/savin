@@ -124,5 +124,121 @@ describe("tái tục hai kỳ", () => {
     const interest2 = daily2 * daysBetween(firstEnd, secondEnd)
     assert.equal(result.interestPaid, interest1 + interest2)
     assert.equal(result.cashOnHand, principal2 + interest2)
+    assert.ok(result.rows.some((row) => row.events.includes("rollover-compound")))
+  })
+
+  it("tái tục chỉ gốc thì trả lãi ra và giữ nguyên gốc sang kỳ mới", () => {
+    const start = "2026-01-01"
+    const firstEnd = addMonths(start, 1)
+    const secondEnd = addMonths(firstEnd, 1)
+    const result = simulate(
+      defaultInput({
+        product: "termEnd",
+        termMonths: 1,
+        annualRate: 10,
+        startDate: start,
+        asOfDate: secondEnd,
+        openingAmount: 365_000,
+        rollover: "principal",
+        rolloverTimes: 1,
+        settle: true,
+      }),
+    )
+    const interest1 = dailyInterest(365_000, 10) * daysBetween(start, firstEnd)
+    const interest2 = dailyInterest(365_000, 10) * daysBetween(firstEnd, secondEnd)
+    assert.equal(result.interestPaid, interest1 + interest2)
+    assert.equal(result.cashOnHand, 365_000 + interest1 + interest2)
+    assert.ok(result.rows.some((row) => row.events.includes("rollover-principal")))
+  })
+
+  it("ngày đáo hạn mà chưa tất toán thì mở kỳ mới và tính lãi ngày gửi kỳ mới", () => {
+    const start = "2026-01-01"
+    const firstEnd = addMonths(start, 1)
+    const result = simulate(
+      defaultInput({
+        product: "compound",
+        termMonths: 1,
+        annualRate: 10,
+        startDate: start,
+        asOfDate: firstEnd,
+        openingAmount: 365_000,
+        rollover: "compound",
+        rolloverTimes: 1,
+        settle: false,
+      }),
+    )
+    const interest1 = dailyInterest(365_000, 10) * daysBetween(start, firstEnd)
+    const principal2 = 365_000 + interest1
+    const daily2 = dailyInterest(principal2, 10)
+    assert.ok(result.rows.some((row) => row.events.includes("rollover-compound")))
+    assert.equal(result.endingBalance, principal2)
+    assert.equal(result.rows.at(-1)?.dailyInterest, daily2)
+  })
+})
+
+describe("rút một phần và bậc thang", () => {
+  it("phần rút nhận lãi không kỳ hạn, phần còn lại giữ lãi kỳ hạn", () => {
+    const result = simulate(
+      defaultInput({
+        product: "termEnd",
+        termMonths: 1,
+        annualRate: 10,
+        demandRate: 1,
+        startDate: "2026-01-01",
+        asOfDate: "2026-02-01",
+        openingAmount: 10_000_000,
+        moves: [{ date: "2026-01-11", kind: "out", amount: 2_000_000 }],
+        settle: true,
+      }),
+    )
+    assert.ok(result.rows.some((row) => row.events.includes("withdraw-partial")))
+    assert.equal(result.endingBalance, 0)
+    const withdrawnDemand = dailyInterest(2_000_000, 1) * 10
+    const keptTerm = dailyInterest(8_000_000, 10) * 31
+    assert.equal(result.interestPaid, withdrawnDemand + keptTerm)
+  })
+
+  it("khi số dư vượt bậc thì lãi mới áp cho toàn bộ số dư", () => {
+    const result = simulate(
+      defaultInput({
+        product: "ladder",
+        termMonths: 1,
+        startDate: "2026-01-01",
+        asOfDate: "2026-01-06",
+        openingAmount: 10_000_000,
+        moves: [{ date: "2026-01-03", kind: "in", amount: 50_000_000 }],
+        settle: false,
+        ladder: [
+          { from: 0, annualRate: 4.5 },
+          { from: 50_000_000, annualRate: 5 },
+        ],
+      }),
+    )
+    const before = result.rows.find((row) => row.date === "2026-01-02")
+    const after = result.rows.find((row) => row.date === "2026-01-03")
+    assert.equal(before?.rate, 4.5)
+    assert.equal(after?.rate, 5)
+    assert.equal(after?.dailyInterest, dailyInterest(60_000_000, 5))
+  })
+})
+
+describe("năm nhuận", () => {
+  it("kỳ đi qua 29/2 vẫn cộng đủ ngày thực", () => {
+    const start = "2024-01-01"
+    const end = "2025-01-01"
+    assert.equal(daysBetween(start, end), 366)
+    const result = simulate(
+      defaultInput({
+        product: "termEnd",
+        termMonths: 12,
+        annualRate: 6,
+        startDate: start,
+        asOfDate: end,
+        openingAmount: 10_000_000,
+        settle: true,
+      }),
+    )
+    assert.equal(result.rows.filter((row) => row.dailyInterest > 0).length, 366)
+    assert.equal(result.interestPaid, dailyInterest(10_000_000, 6) * 366)
   })
 })

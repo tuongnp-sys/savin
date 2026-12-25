@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { CopyText } from "../components/LangText"
 import { Disclaimer } from "../components/Disclaimer"
+import { RulesBox } from "../components/RulesBox"
 import { ScenarioForm } from "../components/ScenarioForm"
 import { copy } from "../lib/copy"
 import { formatDong } from "../lib/interest/money"
@@ -56,6 +57,7 @@ export function ComparePage() {
           <CopyText pair={copy.addScenario} />
         </button>
       )}
+      <RulesBox />
     </div>
   )
 }

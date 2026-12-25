@@ -1,7 +1,7 @@
 import { copy } from "../lib/copy"
-import { PRODUCTS, TERM_OPTIONS, type Payout, type ProductId, type Rollover, type TermMonths } from "../lib/interest/products"
+import { PRODUCTS, TERM_OPTIONS, type LadderTier, type Payout, type ProductId, type Rollover, type TermMonths } from "../lib/interest/products"
 import type { CashMove } from "../lib/interest/simulate"
-import { applyProduct, applyTerm, type ScenarioDraft } from "../lib/scenario"
+import { applyProduct, applyTerm, horizonDate, type ScenarioDraft } from "../lib/scenario"
 import { useLocale } from "../lib/locale"
 import { CopyText, pairText } from "./LangText"
 
@@ -20,6 +20,11 @@ export function ScenarioForm({ draft, onChange }: Props) {
   function setMove(index: number, partial: Partial<CashMove>) {
     const moves = draft.moves.map((move, i) => (i === index ? { ...move, ...partial } : move))
     patch({ moves })
+  }
+
+  function setTier(index: number, partial: Partial<LadderTier>) {
+    const ladder = draft.ladder.map((tier, i) => (i === index ? { ...tier, ...partial } : tier))
+    patch({ ladder })
   }
 
   return (
@@ -61,16 +66,18 @@ export function ScenarioForm({ draft, onChange }: Props) {
           onChange={(event) => patch({ openingAmount: Number(event.target.value) })}
         />
       </label>
-      <label>
-        <CopyText pair={copy.rate} />
-        <input
-          type="number"
-          min={0}
-          step={0.1}
-          value={draft.annualRate}
-          onChange={(event) => patch({ annualRate: Number(event.target.value) })}
-        />
-      </label>
+      {draft.product !== "ladder" && (
+        <label>
+          <CopyText pair={copy.rate} />
+          <input
+            type="number"
+            min={0}
+            step={0.1}
+            value={draft.annualRate}
+            onChange={(event) => patch({ annualRate: Number(event.target.value) })}
+          />
+        </label>
+      )}
       <label>
         <CopyText pair={copy.demandRate} />
         <input
@@ -111,7 +118,12 @@ export function ScenarioForm({ draft, onChange }: Props) {
               value={draft.rollover}
               onChange={(event) => {
                 const rollover = event.target.value as Rollover
-                patch({ rollover, rolloverTimes: rollover === "none" ? 0 : Math.max(1, draft.rolloverTimes) })
+                const rolloverTimes = rollover === "none" ? 0 : Math.max(1, draft.rolloverTimes)
+                patch({
+                  rollover,
+                  rolloverTimes,
+                  asOfDate: horizonDate(draft.startDate, draft.termMonths, rollover, rolloverTimes),
+                })
               }}
             >
               <option value="none">{pairText(copy.rollNone, mode)}</option>
@@ -127,11 +139,66 @@ export function ScenarioForm({ draft, onChange }: Props) {
                 min={1}
                 max={12}
                 value={draft.rolloverTimes}
-                onChange={(event) => patch({ rolloverTimes: Number(event.target.value) })}
+                onChange={(event) => {
+                  const rolloverTimes = Math.max(1, Number(event.target.value) || 1)
+                  patch({
+                    rolloverTimes,
+                    asOfDate: horizonDate(draft.startDate, draft.termMonths, draft.rollover, rolloverTimes),
+                  })
+                }}
               />
             </label>
           )}
         </>
+      )}
+      {draft.product === "ladder" && (
+        <fieldset>
+          <legend>
+            <CopyText pair={copy.ladderTiers} />
+          </legend>
+          {draft.ladder.map((tier, index) => (
+            <div className="move-row" key={`${tier.from}-${index}`}>
+              <label>
+                <CopyText pair={copy.ladderFrom} />
+                <input
+                  type="number"
+                  min={0}
+                  step={1000}
+                  value={tier.from}
+                  onChange={(event) => setTier(index, { from: Number(event.target.value) })}
+                />
+              </label>
+              <label>
+                <CopyText pair={copy.ladderRate} />
+                <input
+                  type="number"
+                  min={0}
+                  step={0.1}
+                  value={tier.annualRate}
+                  onChange={(event) => setTier(index, { annualRate: Number(event.target.value) })}
+                />
+              </label>
+              <button
+                type="button"
+                disabled={draft.ladder.length < 2}
+                onClick={() => patch({ ladder: draft.ladder.filter((_, i) => i !== index) })}
+              >
+                <CopyText pair={copy.remove} />
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
+              const last = draft.ladder.at(-1)
+              patch({
+                ladder: [...draft.ladder, { from: (last?.from ?? 0) + 50_000_000, annualRate: (last?.annualRate ?? 4.5) + 0.5 }],
+              })
+            }}
+          >
+            <CopyText pair={copy.addTier} />
+          </button>
+        </fieldset>
       )}
       <label className="check">
         <input type="checkbox" checked={draft.settle} onChange={(event) => patch({ settle: event.target.checked })} />

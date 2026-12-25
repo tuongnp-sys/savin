@@ -2,13 +2,23 @@ import { addMonths, todayIso } from "./interest/dates"
 import { PRODUCTS, sampleRate, type Payout, type ProductId, type Rollover, type TermMonths } from "./interest/products"
 import { defaultInput, type CashMove, type SimulateInput } from "./interest/simulate"
 
+export function horizonDate(startDate: string, termMonths: TermMonths, rollover: Rollover, rolloverTimes: number) {
+  if (termMonths === 0) return addMonths(startDate, 1)
+  const periods = rollover === "none" ? 1 : 1 + Math.max(1, Math.floor(rolloverTimes || 1))
+  let date = startDate
+  for (let i = 0; i < periods; i++) date = addMonths(date, termMonths)
+  return date
+}
+
 export type ScenarioDraft = SimulateInput & { name: string }
 
 export function freshDraft(product: ProductId = "termEnd"): ScenarioDraft {
   const meta = PRODUCTS.find((item) => item.id === product) ?? PRODUCTS[1]
   const startDate = todayIso()
   const termMonths = meta.defaultTerm
-  const asOfDate = termMonths === 0 ? addMonths(startDate, 1) : addMonths(startDate, termMonths)
+  const rollover = meta.defaultRollover
+  const rolloverTimes = rollover === "none" ? 0 : 1
+  const asOfDate = horizonDate(startDate, termMonths, rollover, rolloverTimes)
   return {
     name: meta.name.vi,
     ...defaultInput({
@@ -18,8 +28,8 @@ export function freshDraft(product: ProductId = "termEnd"): ScenarioDraft {
       startDate,
       asOfDate,
       openingAmount: 10_000_000,
-      rollover: meta.defaultRollover,
-      rolloverTimes: meta.defaultRollover === "none" ? 0 : 1,
+      rollover,
+      rolloverTimes,
       settle: true,
     }),
   }
@@ -34,16 +44,16 @@ export function applyProduct(draft: ScenarioDraft, product: ProductId): Scenario
     demandRate: draft.demandRate,
     moves: draft.moves,
     name: next.name,
+    asOfDate: horizonDate(draft.startDate, next.termMonths, next.rollover, next.rolloverTimes),
   }
 }
 
 export function applyTerm(draft: ScenarioDraft, termMonths: TermMonths): ScenarioDraft {
-  const asOfDate = termMonths === 0 ? addMonths(draft.startDate, 1) : addMonths(draft.startDate, termMonths)
   return {
     ...draft,
     termMonths,
     annualRate: sampleRate(draft.product, termMonths),
-    asOfDate,
+    asOfDate: horizonDate(draft.startDate, termMonths, draft.rollover, draft.rolloverTimes),
   }
 }
 

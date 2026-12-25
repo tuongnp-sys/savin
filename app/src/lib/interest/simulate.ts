@@ -159,7 +159,9 @@ function runTerm(input: SimulateInput, payout: Payout, firstMaturity: string | n
     }
 
     applyMoves(book, input, maturity, false)
-    const rolling = rollsLeft > 0 && compareIso(input.asOfDate, maturity) > 0
+    const continueAfterMaturity = compareIso(input.asOfDate, maturity) > 0
+    const stayOpenOnMaturity = compareIso(input.asOfDate, maturity) === 0 && !input.settle
+    const rolling = rollsLeft > 0 && (continueAfterMaturity || stayOpenOnMaturity)
     if (rolling && input.rollover === "compound") {
       capitalize(book, maturity)
     } else {
@@ -181,6 +183,11 @@ function runTerm(input: SimulateInput, payout: Payout, firstMaturity: string | n
     periodStart = maturity
     maturity = addMonths(periodStart, input.termMonths)
     if (payout === "prepaid") payPrepaid(book, input, periodStart, maturity, total(book))
+    if (stayOpenOnMaturity) {
+      walkDays(book, input, periodStart, addDays(periodStart, 1), (balance) => currentRate(input, balance), false, payout, periodStart, maturity)
+      stamp(book, periodStart, currentRate(input, total(book)))
+      return finish(book, payout, firstMaturity, false)
+    }
   }
 }
 

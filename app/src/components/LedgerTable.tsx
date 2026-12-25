@@ -2,6 +2,7 @@ import { copy, eventCopy } from "../lib/copy"
 import { formatDong } from "../lib/interest/money"
 import type { LedgerRow } from "../lib/interest/simulate"
 import { useLocale } from "../lib/locale"
+import { EventMark } from "./EventMark"
 import { CopyText, pairText } from "./LangText"
 
 export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
@@ -25,9 +26,14 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
           {rows.map((row, index) => (
             <tr key={`${row.date}-${index}`}>
               <td>{row.date}</td>
-              <td>
+              <td className="event-cell">
                 {row.events.length
-                  ? row.events.map((event) => pairText(eventCopy[event] ?? { vi: event, en: event }, mode)).join(", ")
+                  ? row.events.map((event) => (
+                      <span key={event} className="event-chip">
+                        <EventMark event={event} />
+                        {pairText(eventCopy[event] ?? { vi: event, en: event }, mode)}
+                      </span>
+                    ))
                   : "—"}
               </td>
               <td>{formatDong(row.balance, locale)}</td>

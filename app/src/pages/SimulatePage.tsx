@@ -53,11 +53,12 @@ export function SimulatePage() {
       <Disclaimer />
       <ScenarioForm draft={draft} onChange={setDraft} />
       <div className="actions">
-        <button type="button" onClick={() => setRan(true)}>
+        <button type="button" className="is-primary" onClick={() => setRan(true)}>
           <CopyText pair={copy.run} />
         </button>
         <button
           type="button"
+          className="is-primary"
           onClick={() => {
             setDraft({ ...draft, asOfDate: todayIso(), settle: true })
             setRan(true)

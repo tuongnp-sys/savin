@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { CopyText } from "../components/LangText"
 import { Disclaimer } from "../components/Disclaimer"
+import { ProductIcon } from "../components/ProductIcon"
 import { RulesBox } from "../components/RulesBox"
 import { ScenarioForm } from "../components/ScenarioForm"
 import { copy } from "../lib/copy"
@@ -27,9 +28,12 @@ export function ComparePage() {
       <div className="compare-grid">
         {drafts.map((draft, index) => (
           <section key={index} className="card">
-            <h2>
-              <CopyText pair={copy.scenario} /> {index + 1}
-            </h2>
+            <div className="card-head">
+              <ProductIcon product={draft.product} />
+              <h2>
+                <CopyText pair={copy.scenario} /> {index + 1}
+              </h2>
+            </div>
             <ScenarioForm
               draft={draft}
               onChange={(next) => setDrafts(drafts.map((item, i) => (i === index ? next : item)))}
@@ -45,7 +49,7 @@ export function ComparePage() {
               </div>
             </dl>
             {drafts.length > 2 && (
-              <button type="button" onClick={() => setDrafts(drafts.filter((_, i) => i !== index))}>
+              <button type="button" className="is-quiet" onClick={() => setDrafts(drafts.filter((_, i) => i !== index))}>
                 <CopyText pair={copy.remove} />
               </button>
             )}
@@ -53,7 +57,7 @@ export function ComparePage() {
         ))}
       </div>
       {drafts.length < 3 && (
-        <button type="button" onClick={() => setDrafts([...drafts, freshDraft("accumulate")])}>
+        <button type="button" className="is-quiet" onClick={() => setDrafts([...drafts, freshDraft("accumulate")])}>
           <CopyText pair={copy.addScenario} />
         </button>
       )}

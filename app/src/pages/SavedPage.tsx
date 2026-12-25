@@ -68,7 +68,7 @@ export function SavedPage() {
             >
               <CopyText pair={copy.load} />
             </button>
-            <button type="button" onClick={() => void remove(item.id)}>
+            <button type="button" className="is-quiet" onClick={() => void remove(item.id)}>
               <CopyText pair={copy.remove} />
             </button>
           </li>

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 import { CopyText } from "../components/LangText"
 import { Disclaimer } from "../components/Disclaimer"
+import { ProductIcon } from "../components/ProductIcon"
 import { RulesBox } from "../components/RulesBox"
 import { copy } from "../lib/copy"
 import { PRODUCTS, TERM_OPTIONS, sampleRate } from "../lib/interest/products"
@@ -33,9 +34,12 @@ export function HomePage() {
         <div className="cards">
           {PRODUCTS.map((item) => (
             <article key={item.id} className="card">
-              <h3>
-                <CopyText pair={item.name} stack />
-              </h3>
+              <div className="card-head">
+                <ProductIcon product={item.id} />
+                <h3>
+                  <CopyText pair={item.name} stack />
+                </h3>
+              </div>
               <p>
                 <CopyText pair={item.summary} stack />
               </p>

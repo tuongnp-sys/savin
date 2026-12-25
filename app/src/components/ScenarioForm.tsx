@@ -180,6 +180,7 @@ export function ScenarioForm({ draft, onChange }: Props) {
               </label>
               <button
                 type="button"
+                className="is-quiet"
                 disabled={draft.ladder.length < 2}
                 onClick={() => patch({ ladder: draft.ladder.filter((_, i) => i !== index) })}
               >
@@ -189,6 +190,7 @@ export function ScenarioForm({ draft, onChange }: Props) {
           ))}
           <button
             type="button"
+            className="is-quiet"
             onClick={() => {
               const last = draft.ladder.at(-1)
               patch({
@@ -222,13 +224,14 @@ export function ScenarioForm({ draft, onChange }: Props) {
               value={move.amount}
               onChange={(event) => setMove(index, { amount: Number(event.target.value) })}
             />
-            <button type="button" onClick={() => patch({ moves: draft.moves.filter((_, i) => i !== index) })}>
+            <button type="button" className="is-quiet" onClick={() => patch({ moves: draft.moves.filter((_, i) => i !== index) })}>
               <CopyText pair={copy.remove} />
             </button>
           </div>
         ))}
         <button
           type="button"
+          className="is-quiet"
           onClick={() =>
             patch({
               moves: [...draft.moves, { date: draft.startDate, kind: "in", amount: 1_000_000 }],

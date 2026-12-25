@@ -1,6 +1,7 @@
 import { Link, NavLink } from "react-router-dom"
 import type { ReactNode } from "react"
 import { AccountMenu } from "./AccountMenu"
+import { BrandMark } from "./BrandMark"
 import { CopyText } from "./LangText"
 import { ViewModeSwitch } from "./ViewModeSwitch"
 import { useAccount } from "../lib/account"
@@ -12,6 +13,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="app">
       <header className="mast">
         <Link to="/" className="wordmark">
+          <BrandMark />
           Savin
         </Link>
         <nav>

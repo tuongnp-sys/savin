@@ -165,6 +165,7 @@ export const copy = {
   eventRollC: { vi: "Tái tục lãi kép", en: "Compound rollover" },
   eventRollP: { vi: "Tái tục chỉ gốc", en: "Principal rollover" },
   eventClose: { vi: "Đóng sổ", en: "Close" },
+  eventClawback: { vi: "Thu hồi lãi", en: "Interest clawback" },
   maturity: { vi: "Ngày đáo hạn đầu", en: "First maturity" },
   earlyFlag: { vi: "Đang tính rút trước hạn", en: "Early withdrawal is applied" },
 } satisfies Record<string, Pair>
@@ -184,4 +185,6 @@ export const eventCopy: Record<string, Pair> = {
   "rollover-compound": copy.eventRollC,
   "rollover-principal": copy.eventRollP,
   close: copy.eventClose,
+  clawback: copy.eventClawback,
 }
+

@@ -1,4 +1,4 @@
-import { addDays, addMonths, compareIso, daysBetween, minIso } from "./dates.ts"
+import { addDays, addMonths, compareIso, minIso } from "./dates.ts"
 import { dailyInterest, roundDong } from "./money.ts"
 import {
   MIN_BALANCE,
@@ -59,7 +59,7 @@ export type SimulateResult = {
   payout: Payout
 }
 
-type Lot = { date: string; amount: number; accrued: number }
+type Lot = { date: string; amount: number; accrued: number; paidTerm: number; prepaidCovered: boolean }
 
 type Book = {
   lots: Lot[]
@@ -99,8 +99,13 @@ export function simulate(raw: SimulateInput): SimulateResult {
   const firstMaturity = demandLike ? null : addMonths(input.startDate, input.termMonths)
   const early = Boolean(input.settle && firstMaturity && compareIso(input.asOfDate, firstMaturity) < 0)
 
-  if (demandLike || early) {
-    return runDemand(input, payout, firstMaturity, early)
+  if (demandLike) {
+    return runDemand(input, payout, firstMaturity, false)
+  }
+  if (early) {
+    const preview = runTerm({ ...input, settle: false }, payout, firstMaturity)
+    const demand = runDemand(input, payout, firstMaturity, true)
+    return withEarlyClawback(demand, preview)
   }
   return runTerm(input, payout, firstMaturity)
 }
@@ -142,7 +147,7 @@ function runDemand(
 function runTerm(input: SimulateInput, payout: Payout, firstMaturity: string | null): SimulateResult {
   const book = emptyBook()
   openBook(book, input, false)
-  if (payout === "prepaid") payPrepaid(book, input, input.startDate, firstMaturity ?? input.asOfDate, input.openingAmount)
+  if (payout === "prepaid") payPrepaid(book, input, input.startDate, firstMaturity ?? input.asOfDate, input.openingAmount, "opening")
 
   let periodStart = input.startDate
   let rollsLeft = input.rollover === "none" ? 0 : input.rolloverTimes
@@ -182,7 +187,7 @@ function runTerm(input: SimulateInput, payout: Payout, firstMaturity: string | n
     rollsLeft -= 1
     periodStart = maturity
     maturity = addMonths(periodStart, input.termMonths)
-    if (payout === "prepaid") payPrepaid(book, input, periodStart, maturity, total(book))
+    if (payout === "prepaid") payPrepaid(book, input, periodStart, maturity, total(book), "all")
     if (stayOpenOnMaturity) {
       walkDays(book, input, periodStart, addDays(periodStart, 1), (balance) => currentRate(input, balance), false, payout, periodStart, maturity)
       stamp(book, periodStart, currentRate(input, total(book)))
@@ -207,9 +212,9 @@ function walkDays(
     if (periodStart && maturity) maybeSchedulePay(book, payout, periodStart, maturity, date)
     const balance = total(book)
     const rate = rateOf(balance)
-    const base = payout === "prepaid" ? laterPrincipal(book, periodStart ?? input.startDate) : balance
+    const base = payout === "prepaid" ? prepaidDailyBase(book) : balance
     const interest = dailyInterest(base, rate)
-    creditLots(book, interest)
+    creditLots(book, interest, payout === "prepaid")
     book.accrued += interest
     book.rows.push({
       date,
@@ -251,7 +256,7 @@ function applyMoves(book: Book, input: SimulateInput, date: string, demandLike: 
 }
 
 function deposit(book: Book, date: string, amount: number, event: string) {
-  book.lots.push({ date, amount, accrued: 0 })
+  book.lots.push({ date, amount, accrued: 0, paidTerm: 0, prepaidCovered: false })
   book.principalIn += amount
   note(book, date, event)
 }
@@ -267,9 +272,13 @@ function withdraw(book: Book, input: SimulateInput, date: string, amount: number
     const lot = book.lots[0]
     const slice = Math.min(left, lot.amount)
     if (!demandLike) {
-      const share = lot.amount === 0 ? 0 : roundDong((lot.accrued * slice) / lot.amount)
+      const share = slice === lot.amount || lot.amount === 0 ? lot.accrued : roundDong((lot.accrued * slice) / lot.amount)
+      const claw = slice === lot.amount || lot.amount === 0 ? lot.paidTerm : roundDong((lot.paidTerm * slice) / lot.amount)
       lot.accrued -= share
+      lot.paidTerm -= claw
       book.accrued -= share
+      book.paid -= claw
+      book.cashOut -= claw
       const demandPay = sliceDemandInterest(lot.date, date, slice, input.demandRate)
       book.paid += demandPay
       book.cashOut += slice + demandPay
@@ -292,10 +301,24 @@ function sliceDemandInterest(from: string, to: string, amount: number, demandRat
   return sum
 }
 
-function payPrepaid(book: Book, input: SimulateInput, from: string, to: string, principal: number) {
-  const prepaid = roundDong((principal * input.annualRate) / 100 / 365 * daysBetween(from, to))
+function payPrepaid(
+  book: Book,
+  input: SimulateInput,
+  from: string,
+  to: string,
+  principal: number,
+  cover: "opening" | "all",
+) {
+  const prepaid = sliceDemandInterest(from, to, principal, input.annualRate)
   book.paid += prepaid
   book.cashOut += prepaid
+  if (cover === "all") {
+    assignPaidTerm(book, prepaid)
+    for (const lot of book.lots) lot.prepaidCovered = true
+  } else if (input.openingAmount > 0 && book.lots[0]) {
+    book.lots[0].prepaidCovered = true
+    book.lots[0].paidTerm += prepaid
+  }
   book.rows.push({
     date: from,
     events: ["prepaid"],
@@ -307,12 +330,26 @@ function payPrepaid(book: Book, input: SimulateInput, from: string, to: string, 
   })
 }
 
+function assignPaidTerm(book: Book, amount: number) {
+  const balance = total(book)
+  if (amount === 0 || balance <= 0) return
+  let assigned = 0
+  book.lots.forEach((lot, index) => {
+    const share = index === book.lots.length - 1 ? amount - assigned : roundDong((amount * lot.amount) / balance)
+    lot.paidTerm += share
+    assigned += share
+  })
+}
+
 function payAccrued(book: Book, date: string, event: string) {
   const paidNow = book.accrued
   book.paid += paidNow
   book.cashOut += paidNow
   book.accrued = 0
-  for (const lot of book.lots) lot.accrued = 0
+  for (const lot of book.lots) {
+    lot.paidTerm += lot.accrued
+    lot.accrued = 0
+  }
   book.rows.push({
     date,
     events: [event],
@@ -327,7 +364,7 @@ function payAccrued(book: Book, date: string, event: string) {
 function capitalize(book: Book, date: string) {
   const added = book.accrued
   if (added > 0) {
-    book.lots.push({ date, amount: added, accrued: 0 })
+    book.lots.push({ date, amount: added, accrued: 0, paidTerm: 0, prepaidCovered: false })
   }
   book.paid += added
   book.accrued = 0
@@ -352,20 +389,56 @@ function closePrincipal(book: Book, date: string) {
   note(book, date, "close")
 }
 
-function creditLots(book: Book, interest: number) {
-  if (interest === 0 || book.lots.length === 0) return
-  const balance = total(book)
+function creditLots(book: Book, interest: number, prepaidOnly = false) {
+  const lots = prepaidOnly ? book.lots.filter((lot) => !lot.prepaidCovered) : book.lots
+  if (interest === 0 || lots.length === 0) return
+  const balance = lots.reduce((sum, lot) => sum + lot.amount, 0)
   if (balance <= 0) return
   let assigned = 0
-  book.lots.forEach((lot, index) => {
-    const share = index === book.lots.length - 1 ? interest - assigned : roundDong((interest * lot.amount) / balance)
+  lots.forEach((lot, index) => {
+    const share = index === lots.length - 1 ? interest - assigned : roundDong((interest * lot.amount) / balance)
     lot.accrued += share
     assigned += share
   })
 }
 
-function laterPrincipal(book: Book, startDate: string) {
-  return book.lots.filter((lot) => lot.date !== startDate).reduce((sum, lot) => sum + lot.amount, 0)
+function prepaidDailyBase(book: Book) {
+  return book.lots.filter((lot) => !lot.prepaidCovered).reduce((sum, lot) => sum + lot.amount, 0)
+}
+
+function withEarlyClawback(demand: SimulateResult, preview: SimulateResult): SimulateResult {
+  const claw = preview.interestPaid
+  if (claw <= 0) return demand
+
+  const payouts = new Map<string, { events: string[]; amount: number }>()
+  let previousPaid = 0
+  for (const row of preview.rows) {
+    const delta = row.paidInterest - previousPaid
+    previousPaid = row.paidInterest
+    const events = row.events.filter((event) => event === "prepaid" || event === "pay-month" || event === "pay-quarter")
+    if (events.length === 0 || delta <= 0) continue
+    const current = payouts.get(row.date)
+    payouts.set(row.date, {
+      events: [...(current?.events ?? []), ...events],
+      amount: (current?.amount ?? 0) + delta,
+    })
+  }
+
+  let extraPaid = 0
+  const lastDate = demand.rows.at(-1)?.date
+  const rows = demand.rows.map((row) => {
+    const hit = payouts.get(row.date)
+    if (hit) extraPaid += hit.amount
+    const events = [...row.events, ...(hit?.events ?? [])]
+    let paidInterest = row.paidInterest + extraPaid
+    if (row.date === lastDate) {
+      events.push("clawback")
+      paidInterest = demand.interestPaid
+    }
+    return { ...row, events: [...new Set(events)], paidInterest }
+  })
+
+  return { ...demand, rows }
 }
 
 function currentRate(input: SimulateInput, balance: number) {

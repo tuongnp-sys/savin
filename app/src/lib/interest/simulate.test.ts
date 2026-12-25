@@ -222,6 +222,93 @@ describe("rút một phần và bậc thang", () => {
   })
 })
 
+describe("nhận lãi trước và thu hồi", () => {
+  it("lãi ứng bằng tổng lãi ngày đã làm tròn tới đáo hạn", () => {
+    const start = "2026-01-01"
+    const end = addMonths(start, 1)
+    const result = simulate(
+      defaultInput({
+        product: "termPrepaid",
+        termMonths: 1,
+        annualRate: 5.5,
+        startDate: start,
+        asOfDate: end,
+        openingAmount: 1_000_000,
+        settle: true,
+      }),
+    )
+    const daily = dailyInterest(1_000_000, 5.5)
+    assert.equal(result.rows.find((row) => row.events.includes("prepaid"))?.paidInterest, daily * daysBetween(start, end))
+    assert.equal(result.interestPaid, daily * daysBetween(start, end))
+  })
+
+  it("gửi thêm đúng ngày mở sổ thì khoản đó tính lãi ngày, không ứng trước", () => {
+    const start = "2026-01-01"
+    const end = addMonths(start, 1)
+    const result = simulate(
+      defaultInput({
+        product: "termPrepaid",
+        termMonths: 1,
+        annualRate: 10,
+        startDate: start,
+        asOfDate: end,
+        openingAmount: 365_000,
+        moves: [{ date: start, kind: "in", amount: 365_000 }],
+        settle: true,
+      }),
+    )
+    const days = daysBetween(start, end)
+    assert.equal(result.interestPaid, dailyInterest(365_000, 10) * days * 2)
+  })
+
+  it("tất toán sớm loại nhận lãi trước thì hiện lãi ứng rồi thu hồi, còn lại lãi không kỳ hạn", () => {
+    const result = simulate(
+      defaultInput({
+        product: "termPrepaid",
+        termMonths: 1,
+        annualRate: 10,
+        demandRate: 1,
+        startDate: "2026-01-01",
+        asOfDate: "2026-01-11",
+        openingAmount: 365_000,
+        settle: true,
+      }),
+    )
+    assert.equal(result.earlySettlement, true)
+    assert.ok(result.rows.some((row) => row.events.includes("prepaid")))
+    assert.ok(result.rows.some((row) => row.events.includes("clawback")))
+    assert.equal(result.interestPaid, dailyInterest(365_000, 1) * 10)
+    assert.equal(result.cashOnHand, 365_000 + 100)
+  })
+
+  it("rút một phần sau khi trả lãi tháng thì thu hồi lãi kỳ hạn trên phần rút", () => {
+    const result = simulate(
+      defaultInput({
+        product: "termMonthly",
+        termMonths: 12,
+        annualRate: 10,
+        demandRate: 1,
+        startDate: "2026-01-01",
+        asOfDate: "2026-02-11",
+        openingAmount: 10_000_000,
+        moves: [{ date: "2026-02-11", kind: "out", amount: 2_000_000 }],
+        settle: false,
+      }),
+    )
+    const monthly = dailyInterest(10_000_000, 10) * 31
+    const claw = roundShare(monthly, 2_000_000, 10_000_000)
+    const demandPay = dailyInterest(2_000_000, 1) * 41
+    assert.ok(result.rows.some((row) => row.events.includes("pay-month")))
+    assert.ok(result.rows.some((row) => row.events.includes("withdraw-partial")))
+    assert.equal(result.interestPaid, monthly - claw + demandPay)
+    assert.equal(result.endingBalance, 8_000_000)
+  })
+})
+
+function roundShare(amount: number, slice: number, balance: number) {
+  return Math.round((amount * slice) / balance)
+}
+
 describe("năm nhuận", () => {
   it("kỳ đi qua 29/2 vẫn cộng đủ ngày thực", () => {
     const start = "2024-01-01"

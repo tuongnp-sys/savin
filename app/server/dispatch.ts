@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto"
 import { findLearnLesson, listLearnCards } from "./learn-content.js"
+import { LEARN_GUIDE, missionForLesson } from "./learn-guide.js"
 import { hashPassword, sameSecret, verifyPassword } from "./password.js"
 import { clearCookie, readSession, sessionCookie } from "./session.js"
 import {
@@ -355,7 +356,7 @@ export async function dispatch(
   if (route === "learn.lessons") {
     const user = await requireLearn(input.cookie)
     if (isResult(user)) return user
-    return { status: 200, body: { lessons: listLearnCards() } }
+    return { status: 200, body: { lessons: listLearnCards(), guide: LEARN_GUIDE } }
   }
 
   if (route === "learn.lesson") {
@@ -363,7 +364,15 @@ export async function dispatch(
     if (isResult(user)) return user
     const id = new URL(input.url, "http://local").searchParams.get("id") ?? ""
     const lesson = findLearnLesson(id)
-    return lesson ? { status: 200, body: { lesson } } : { status: 404, body: { error: "missing" } }
+    if (!lesson) return { status: 404, body: { error: "missing" } }
+    const mission = missionForLesson(id)
+    return {
+      status: 200,
+      body: {
+        lesson,
+        mission: mission ? { id: mission.id, order: mission.order, title: mission.title } : null,
+      },
+    }
   }
 
   return { status: 404, body: { error: "missing" } }

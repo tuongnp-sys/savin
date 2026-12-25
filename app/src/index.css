@@ -199,6 +199,38 @@ button, input, select { font: inherit; }
 .invite-fresh { margin: 0.8rem 0 1rem; display: grid; gap: 0.6rem; }
 .invite-link { margin: 0; word-break: break-all; }
 .learn-page { max-width: 860px; }
+.learn-guide { display: grid; gap: 1rem; margin: 1.1rem 0 1.6rem; }
+.learn-guide h2 { margin: 0.2rem 0 0.45rem; }
+.learn-guide ul, .learn-mission ul, .learn-session ul { margin: 0.35rem 0 0; padding-left: 1.15rem; }
+.learn-rhythm, .learn-session-list, .learn-mission-lessons { list-style: none; padding: 0; display: grid; gap: 0.55rem; }
+.learn-rhythm { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.learn-rhythm li, .learn-session {
+  background: #f7fbf8;
+  border: 1px solid #c9d7cf;
+  padding: 0.7rem 0.8rem;
+}
+.learn-session.is-done { border-color: #1c4a3a; }
+.learn-session-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.8rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.learn-session-head h3 { margin: 0; font-size: 1.05rem; }
+.learn-mission-lessons { margin-top: 0.7rem; }
+.learn-mission-lessons a, .learn-session a { text-decoration: none; }
+.learn-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: transparent;
+  color: #1c4a3a;
+  border: 1px solid #1c4a3a;
+  padding: 0.25rem 0.6rem;
+}
+.learn-check.is-on { background: #1c4a3a; color: #f4ecdf; }
+.learn-check.is-on .copy-en { color: #e4c07a; }
 .learn-list { list-style: none; padding: 0; display: grid; gap: 0.9rem; }
 .learn-list h2 { margin: 0.2rem 0 0.45rem; font-size: 1.2rem; }
 .card h3 { margin-top: 0; }
@@ -311,6 +343,10 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; line-height: 1.2; }
   border: 0;
   padding: 0.45rem 0.8rem;
   cursor: pointer;
+}
+.button .copy-en,
+.button .pair-en {
+  color: #e4c07a;
 }
 .cards, .compare-grid {
   display: grid;

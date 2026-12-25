@@ -2,10 +2,23 @@ export type Pair = { vi: string; en: string }
 
 export type LearnCode = { file: string; excerpt: string }
 
+export type LearnDiagram = {
+  caption: Pair
+  steps: Pair[]
+}
+
+export type LearnFact = {
+  name: Pair
+  use: Pair
+  why: Pair
+}
+
 export type LearnSection = {
   heading: Pair
   body: Pair
   code?: LearnCode
+  diagram?: LearnDiagram
+  facts?: LearnFact[]
 }
 
 export type LearnLesson = {
@@ -84,8 +97,8 @@ export const LEARN_LESSONS: LearnLesson[] = [
       {
         heading: { vi: "Vì sao src/lib/interest đứng riêng", en: "Why src/lib/interest stands alone" },
         body: {
-          vi: "dates.ts chỉ lo lịch. money.ts chỉ lo làm tròn đồng. products.ts chỉ lo danh mục loại hình. simulate.ts ghép chúng thành máy tính theo ngày. Tách file nhỏ để test được máy tính mà không cần trình duyệt.",
-          en: "dates.ts only handles the calendar. money.ts only rounds dong. products.ts only lists products. simulate.ts joins them into a daily engine. Small files let the engine be tested without a browser.",
+          vi: "dates.ts lo lịch và vài phép ngày. money.ts lo làm tròn đồng và định dạng tiền. products.ts lo danh mục, lãi mẫu và bậc thang. simulate.ts ghép chúng thành máy tính theo ngày. Tách file nhỏ để test được máy tính mà không cần trình duyệt.",
+          en: "dates.ts handles the calendar and a few date helpers. money.ts rounds dong and formats money. products.ts holds the catalog, sample rates, and ladder tiers. simulate.ts joins them into a daily engine. Small files let the engine be tested without a browser.",
         },
       },
       {
@@ -108,8 +121,296 @@ export const LEARN_LESSONS: LearnLesson[] = [
     ],
   },
   {
-    id: "khoi-dong",
+    id: "ngon-ngu-du-lieu",
     order: 3,
+    minutes: 30,
+    title: { vi: "Ngôn ngữ, dữ liệu, và vì sao chọn", en: "Languages, data, and why they were chosen" },
+    goal: {
+      vi: "Biết Savin viết bằng gì, dữ liệu nằm ở đâu, và mỗi chỗ cất phục vụ việc gì.",
+      en: "Know what Savin is written in, where data lives, and what each store is for.",
+    },
+    sections: [
+      {
+        heading: { vi: "Ngôn ngữ không đứng một mình", en: "A language does not stand alone" },
+        body: {
+          vi: "Savin là web app. Trình duyệt hiểu HTML, CSS và JavaScript. Người viết dùng TypeScript để có kiểu dữ liệu. Vite chuyển TypeScript sang JavaScript; npm run build còn chạy tsc để kiểm kiểu. Máy chủ cũng viết TypeScript, chạy trên Node.js. Form và máy tính lãi dùng chung kiểu SimulateInput. API lưu kịch bản nhận bản nháp form, không tự chạy máy tính lãi.",
+          en: "Savin is a web app. The browser understands HTML, CSS, and JavaScript. Authors write TypeScript for types. Vite turns TypeScript into JavaScript; npm run build also runs tsc to typecheck. The server is also TypeScript, running on Node.js. The form and the interest engine share the SimulateInput shape. The scenario API stores the form draft and does not run the interest engine.",
+        },
+        facts: [
+          {
+            name: { vi: "HTML", en: "HTML" },
+            use: { vi: "index.html có thẻ #root", en: "index.html holds the #root node" },
+            why: { vi: "Trình duyệt cần một trang gốc để gắn ứng dụng", en: "The browser needs a root page to attach the app" },
+          },
+          {
+            name: { vi: "CSS", en: "CSS" },
+            use: { vi: "index.css vẽ điện thoại và máy tính", en: "index.css lays out phone and desktop" },
+            why: { vi: "Không cần thêm thư viện giao diện", en: "No extra UI library is required" },
+          },
+          {
+            name: { vi: "TypeScript", en: "TypeScript" },
+            use: { vi: "Logic trong src, server và api; giao diện còn CSS", en: "Logic in src, server, and api; layout also uses CSS" },
+            why: { vi: "Kiểu bắt lỗi sớm: ngày ISO, loại hình, kết quả giả lập", en: "Types catch mistakes early: ISO dates, products, simulation results" },
+          },
+          {
+            name: { vi: "React 19", en: "React 19" },
+            use: { vi: "Trang và state form", en: "Pages and form state" },
+            why: { vi: "Sửa ô nhập thì giao diện vẽ lại", en: "Editing a field redraws the page" },
+          },
+          {
+            name: { vi: "React Router", en: "React Router" },
+            use: { vi: "/gia-lap, /hoc, /quan-tri", en: "/gia-lap, /hoc, /quan-tri" },
+            why: { vi: "Mỗi việc của người dùng là một đường dẫn", en: "Each user task is a path" },
+          },
+          {
+            name: { vi: "Node.js", en: "Node.js" },
+            use: { vi: "API, cookie, băm mật khẩu", en: "API, cookies, password hashing" },
+            why: { vi: "Cùng ngôn ngữ với giao diện, chạy được trên Vercel", en: "Same language as the UI, and it runs on Vercel" },
+          },
+          {
+            name: { vi: "SQL", en: "SQL" },
+            use: { vi: "Neon khi có DATABASE_URL", en: "Neon when DATABASE_URL is set" },
+            why: { vi: "Nhiều người cùng lưu tài khoản và kịch bản", en: "Many people can store accounts and scenarios together" },
+          },
+          {
+            name: { vi: "JSON", en: "JSON" },
+            use: { vi: "store.json, payload kịch bản, chuỗi { vi, en }", en: "store.json, scenario payloads, { vi, en } strings" },
+            why: { vi: "Dễ đọc và dễ gửi qua HTTP", en: "Easy to read and to send over HTTP" },
+          },
+        ],
+      },
+      {
+        heading: { vi: "Vite là công cụ, không phải ngôn ngữ", en: "Vite is a tool, not a language" },
+        body: {
+          vi: "npm run dev mở cổng 5174. Vite chuyển TypeScript sang JavaScript, gắn React, và nhét API vào cùng cổng. npm run build chạy tsc -b để kiểm kiểu, rồi vite build đóng gói file tĩnh. npm test chạy máy tính lãi không cần trình duyệt. Tách lệnh như vậy để học từng lớp: chuyển mã, chạy, kiểm.",
+          en: "npm run dev opens port 5174. Vite turns TypeScript into JavaScript, attaches React, and puts the API on the same port. npm run build runs tsc -b to typecheck, then vite build packs static files. npm test runs the interest engine without a browser. Separate commands let you learn each layer: transform, run, check.",
+        },
+      },
+      {
+        heading: { vi: "Năm chỗ cất dữ liệu", en: "Five places data lives" },
+        body: {
+          vi: "Không phải mọi dữ liệu đều vào cơ sở dữ liệu. Bản nháp form chỉ nằm trên RAM trình duyệt. Chế độ ngôn ngữ nằm localStorage, khóa savin.viewMode. Phiên đăng nhập nằm cookie savin_session. Tài khoản, kịch bản và lời mời nằm Neon, hoặc store.json khi chưa có DATABASE_URL. Nội dung bài học nằm learn-content.ts trên máy chủ. Giả lập lãi không ghi sổ ngân hàng: cùng đầu vào thì cùng kết quả trên trình duyệt.",
+          en: "Not all data goes into a database. The form draft lives only in browser RAM. Language mode lives in localStorage under savin.viewMode. The sign-in session lives in the savin_session cookie. Accounts, scenarios, and invites live in Neon, or in store.json when DATABASE_URL is empty. Lesson text lives in learn-content.ts on the server. Interest simulation does not write a bank ledger: same input, same result in the browser.",
+        },
+        diagram: {
+          caption: { vi: "Dữ liệu đi đâu", en: "Where data goes" },
+          steps: [
+            { vi: "Trình duyệt giữ bản nháp form trên RAM", en: "The browser keeps the form draft in RAM" },
+            { vi: "localStorage giữ VI / EN / VI–EN", en: "localStorage keeps VI / EN / VI–EN" },
+            { vi: "Cookie HttpOnly giữ phiên, JavaScript không đọc được", en: "An HttpOnly cookie keeps the session; JavaScript cannot read it" },
+            { vi: "API hỏi Neon hoặc store.json", en: "The API asks Neon or store.json" },
+            { vi: "Bài học chỉ trả về sau khi kiểm tra quyền", en: "Lessons are returned only after an access check" },
+          ],
+        },
+      },
+      {
+        heading: { vi: "Bí mật không nằm trong dữ liệu thường", en: "Secrets are not stored as ordinary data" },
+        body: {
+          vi: "Mật khẩu tài khoản thường chỉ lưu bản băm scrypt. Đăng nhập admin so ADMIN_PASSWORD; dòng user của admin vẫn có một bản băm ngẫu nhiên, nhưng đăng nhập không dùng bản băm đó. Mã mời chỉ lưu bản băm SHA-256. SESSION_SECRET, DATABASE_URL, ADMIN_PASSWORD nằm biến môi trường, không commit. File .env không lên GitHub. Đây là bài về phân loại dữ liệu: dữ liệu nghiệp vụ, dữ liệu phiên, và bí mật vận hành.",
+          en: "A normal account password is stored only as a scrypt hash. Admin sign-in compares ADMIN_PASSWORD; the admin user row still has a random hash, but sign-in does not use that hash. Invite tokens are stored only as SHA-256 hashes. SESSION_SECRET, DATABASE_URL, and ADMIN_PASSWORD live in environment variables and are not committed. .env does not go to GitHub. This is a lesson in data classes: business data, session data, and operational secrets.",
+        },
+      },
+    ],
+    practice: [
+      {
+        vi: "Mở DevTools. Tìm localStorage savin.viewMode. Đổi EN rồi tải lại trang. Giải thích vì sao bản nháp form không nằm cùng chỗ đó.",
+        en: "Open DevTools. Find localStorage savin.viewMode. Switch to EN and reload. Explain why the form draft is not stored in the same place.",
+      },
+    ],
+  },
+  {
+    id: "luong-chay",
+    order: 4,
+    minutes: 35,
+    title: { vi: "Sơ đồ luồng chạy của Savin", en: "Savin runtime flow diagrams" },
+    goal: {
+      vi: "Hình dung bốn luồng chính: mở trang, giả lập, đăng nhập lưu kịch bản, và vào lớp học.",
+      en: "Picture four main flows: opening a page, simulating, signing in to save a scenario, and entering the course.",
+    },
+    sections: [
+      {
+        heading: { vi: "Mở trang", en: "Opening a page" },
+        body: {
+          vi: "Mọi lần mở Savin đều đi cùng một cửa. HTML tải trước. React gắn vào #root. LocaleProvider đọc savin.viewMode từ localStorage. AccountProvider gắn App ngay, rồi mới gọi GET /api/auth/me. App chọn trang theo đường dẫn trước khi phiên trả về. Nếu cookie thiếu hoặc sai, GET /api/auth/me trả user: null, không trả lỗi. Menu khách hiện trước, rồi cập nhật khi phiên về.",
+          en: "Every Savin visit uses the same door. HTML loads first. React attaches to #root. LocaleProvider reads savin.viewMode from localStorage. AccountProvider mounts App at once, then calls GET /api/auth/me. App picks a page from the path before the session returns. If the cookie is missing or wrong, GET /api/auth/me returns user: null, not an error. The guest menu shows first, then updates when the session returns.",
+        },
+        diagram: {
+          caption: { vi: "Luồng mở trang", en: "Page-open flow" },
+          steps: [
+            { vi: "Trình duyệt tải index.html", en: "The browser loads index.html" },
+            { vi: "main.tsx gắn React vào #root", en: "main.tsx attaches React to #root" },
+            { vi: "LocaleProvider đọc savin.viewMode", en: "LocaleProvider reads savin.viewMode" },
+            { vi: "AccountProvider gắn App; App chọn trang theo đường dẫn", en: "AccountProvider mounts App; App picks the page from the path" },
+            { vi: "AccountProvider gọi GET /api/auth/me", en: "AccountProvider calls GET /api/auth/me" },
+            { vi: "Cookie hợp lệ thì có user; learnAccess đúng khi là admin hoặc đã được mời; không đăng nhập thì user = null", en: "A valid cookie yields a user; learnAccess is true for an admin or an invited learner; signed out, user = null" },
+            { vi: "Menu cập nhật theo user và learnAccess", en: "The menu updates from user and learnAccess" },
+          ],
+        },
+      },
+      {
+        heading: { vi: "Một lần giả lập", en: "One simulation" },
+        body: {
+          vi: "Giả lập không gọi API lãi. Form sửa draft trên RAM. asInput bỏ tên kịch bản. simulate chuẩn hóa rồi đi đúng một trong ba cửa: không kỳ hạn, tất toán trước đáo hạn đầu, hoặc chạy từng kỳ. Kết quả là bảng từng ngày. LedgerTable đọc result.rows; trang giả lập đọc phần còn lại của SimulateResult.",
+          en: "Simulation does not call an interest API. The form edits a draft in RAM. asInput drops the scenario name. simulate normalizes, then takes exactly one of three doors: demand, early settlement before first maturity, or period-by-period term. The result is a day ledger. LedgerTable reads result.rows; the simulate page reads the rest of SimulateResult.",
+        },
+        diagram: {
+          caption: { vi: "Luồng giả lập", en: "Simulation flow" },
+          steps: [
+            { vi: "ScenarioForm sửa draft", en: "ScenarioForm edits the draft" },
+            { vi: "asInput lấy đúng SimulateInput", en: "asInput picks exactly SimulateInput" },
+            { vi: "simulate gọi normalize", en: "simulate calls normalize" },
+            { vi: "Một cửa: không kỳ hạn thì runDemand", en: "One door: demand goes to runDemand" },
+            { vi: "Một cửa: tất toán sớm thì xem trước kỳ hạn, rồi tính lại theo lãi không kỳ hạn", en: "One door: early settlement previews the term, then recalculates at the demand rate" },
+            { vi: "Một cửa: còn lại thì runTerm, tái tục nếu còn lần", en: "One door: otherwise runTerm, rolling over while periods remain" },
+            { vi: "LedgerTable vẽ bảng từng ngày", en: "LedgerTable draws the day ledger" },
+          ],
+        },
+      },
+      {
+        heading: { vi: "Đăng nhập và lưu kịch bản", en: "Sign-in and saving a scenario" },
+        body: {
+          vi: "Chưa đăng nhập vẫn giả lập được. Lưu thì cần phiên. Trình duyệt gửi email và mật khẩu. Tài khoản thường: máy chủ kiểm scrypt trên bản băm đã lưu. Admin: máy chủ so ADMIN_PASSWORD. Rồi máy chủ đặt cookie. Khi lưu, máy chủ lấy userId từ cookie, không lấy từ trình duyệt tự khai. Payload là bản nháp form.",
+          en: "A signed-out user can still simulate. Saving needs a session. The browser sends email and password. For a normal account, the server checks scrypt against the stored hash. For admin, the server compares ADMIN_PASSWORD. Then the server sets the cookie. When saving, the server takes userId from the cookie, not from a browser claim. The payload is the form draft.",
+        },
+        diagram: {
+          caption: { vi: "Luồng đăng nhập rồi lưu", en: "Sign-in then save" },
+          steps: [
+            { vi: "Người dùng gửi email và mật khẩu", en: "The user sends email and password" },
+            { vi: "POST /api/auth/login", en: "POST /api/auth/login" },
+            { vi: "Tài khoản thường kiểm scrypt; admin so ADMIN_PASSWORD", en: "A normal account checks scrypt; admin compares ADMIN_PASSWORD" },
+            { vi: "Trả Set-Cookie savin_session", en: "The response sets savin_session" },
+            { vi: "POST /api/scenarios kèm cookie", en: "POST /api/scenarios with the cookie" },
+            { vi: "Kho ghi payload gắn userId từ phiên", en: "The store writes the payload with userId from the session" },
+          ],
+        },
+      },
+      {
+        heading: { vi: "Vào lớp học", en: "Entering the course" },
+        body: {
+          vi: "Admin tạo lời mời, kho chỉ giữ hash, link hiện một lần. Người nhận mở /hoc/moi/token, đăng nhập hoặc đăng ký, rồi nhận lời mời. Quyền học gắn vào tài khoản. GET /api/learn/lessons chỉ trả bài khi phiên là admin hoặc đã được mời. Ẩn menu chưa phải khóa cửa.",
+          en: "Admin creates an invite; the store keeps only the hash; the link is shown once. The recipient opens /hoc/moi/token, signs in or registers, then accepts. Course access binds to the account. GET /api/learn/lessons returns lessons only when the session is admin or invited. Hiding a menu is not a lock.",
+        },
+        diagram: {
+          caption: { vi: "Luồng lời mời", en: "Invite flow" },
+          steps: [
+            { vi: "Admin tạo lời mời và sao chép link", en: "Admin creates an invite and copies the link" },
+            { vi: "Người nhận mở /hoc/moi/token", en: "The recipient opens /hoc/moi/token" },
+            { vi: "Đăng nhập hoặc đăng ký, giữ next về đúng link", en: "Sign in or register, keeping next on that link" },
+            { vi: "POST /api/learn/redeem gắn learnAccess", en: "POST /api/learn/redeem binds learnAccess" },
+            { vi: "GET /api/learn/lessons kiểm tra quyền rồi mới trả bài", en: "GET /api/learn/lessons checks access before returning lessons" },
+          ],
+        },
+      },
+    ],
+    practice: [
+      {
+        vi: "Chọn một luồng ở trên. Mở DevTools tab Mạng, làm đúng việc đó, rồi đánh số từng request theo sơ đồ.",
+        en: "Pick one flow above. Open the Network tab, do that job, then number each request against the diagram.",
+      },
+    ],
+  },
+  {
+    id: "thuat-toan",
+    order: 5,
+    minutes: 40,
+    title: { vi: "Thuật toán Savin dùng để giải bài gì", en: "Which Savin algorithms solve which problems" },
+    goal: {
+      vi: "Gắn mỗi thuật toán với một bài toán cụ thể, không học tên gọi rời.",
+      en: "Tie each algorithm to a concrete problem, rather than learning names in isolation.",
+    },
+    sections: [
+      {
+        heading: { vi: "Lịch và tiền", en: "Calendar and money" },
+        body: {
+          vi: "Ngày lưu dạng YYYY-MM-DD để so chuỗi đã đúng thứ tự thời gian. addMonths cộng tháng lịch: ngày 31 sang tháng ngắn thì lấy ngày cuối tháng, kể cả 29/2 năm nhuận. dailyInterest nhân số dư với lãi suất năm, chia 100, chia 365, rồi Math.round, 0,5 lên, vì đơn vị nhỏ nhất là đồng. Bảng từng kỳ cộng các dòng đã làm tròn.",
+          en: "Dates are stored as YYYY-MM-DD so string comparison already follows time order. addMonths adds calendar months: day 31 into a short month becomes the last day, including 29 February in a leap year. dailyInterest multiplies the balance by the annual percent, divides by 100, divides by 365, then Math.round, with 0.5 going up, because the smallest unit is the dong. The day ledger sums already-rounded rows.",
+        },
+        code: {
+          file: "app/src/lib/interest/dates.ts",
+          excerpt: "date.setUTCDate(1)\ndate.setUTCMonth(date.getUTCMonth() + months)\nconst last = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate()\ndate.setUTCDate(Math.min(day, last))",
+        },
+      },
+      {
+        heading: { vi: "Vòng ngày thay cho công thức đóng", en: "A day loop instead of a closed formula" },
+        body: {
+          vi: "P(1+r)^n chỉ đúng khi một khoản, một lãi suất, một kỳ đúng năm. Savin cho gửi góp lệch ngày, rút giữa kỳ, lãi tháng, tái tục. Mỗi sự kiện đổi số dư. walkDays chạy cửa sổ nửa mở [from, to): ngày gửi có lãi, ngày tất toán hoặc đáo hạn không tính lãi. Lãi ngày thường tính trên số dư sau sự kiện. Riêng nhận lãi trước, chỉ phần gốc chưa được ứng lãi mới vào cơ sở tính. Chậm hơn với máy, nhưng từng dòng đọc được.",
+          en: "P(1+r)^n is only right for one sum, one rate, and a one-year period. Savin allows irregular deposits, mid-term withdrawals, monthly interest, and rollover. Each event changes the balance. walkDays runs a half-open window [from, to): the deposit day earns, the settlement or maturity day does not. Daily interest usually uses the balance after those events. For prepaid interest, only principal that was not prepaid enters the daily base. Slower for the machine, but each row can be read.",
+        },
+        diagram: {
+          caption: { vi: "Một ngày trong sổ", en: "One day on the book" },
+          steps: [
+            { vi: "Áp dụng gửi, rút, trả lãi trong ngày", en: "Apply deposits, withdrawals, and payouts that day" },
+            { vi: "Lấy số dư sau sự kiện", en: "Take the balance after those events" },
+            { vi: "Nếu bậc thang, chọn lãi theo cả số dư", en: "If tiered, choose the rate from the whole balance" },
+            { vi: "Tính lãi ngày trên cơ sở sau sự kiện, làm tròn đồng; nhận lãi trước thì chỉ phần chưa ứng", en: "Compute daily interest on the post-event base and round to the dong; prepaid uses only the uncovered slice" },
+            { vi: "Ghi một dòng bảng", en: "Write one ledger row" },
+          ],
+        },
+      },
+      {
+        heading: { vi: "FIFO, chia tỷ lệ, bậc thang", en: "FIFO, proportional split, tiers" },
+        body: {
+          vi: "Mỗi lần gửi tạo một lot. Rút lấy lot cũ trước, tức FIFO, để phần rút tính đúng số ngày đã nằm trên sổ. Khi chia lãi đã làm tròn cho nhiều lot, các phần làm tròn riêng, lot cuối nhận phần còn lại để tổng khớp. ladderRate sắp bậc theo from rồi chọn bậc cao nhất mà số dư đạt tới; lãi mới áp cho toàn bộ số dư trong ngày đó.",
+          en: "Each deposit creates a lot. A withdrawal takes the oldest lot first, FIFO, so the slice earns for the actual days it stayed. When already-rounded interest is split across lots, each share is rounded and the last lot takes the remainder so the total matches. ladderRate sorts tiers by from, then picks the highest tier the balance reaches; the new rate applies to the whole balance that day.",
+        },
+        code: {
+          file: "app/src/lib/interest/simulate.ts",
+          excerpt: "const lot = book.lots[0]\n    const slice = Math.min(left, lot.amount)",
+        },
+        facts: [
+          {
+            name: { vi: "FIFO lots", en: "FIFO lots" },
+            use: { vi: "Rút một phần", en: "Partial withdrawal" },
+            why: { vi: "Khoản gửi trước bị lấy trước", en: "The earlier deposit is taken first" },
+          },
+        ],
+      },
+      {
+        heading: { vi: "Chuẩn hóa đầu vào", en: "Normalizing input" },
+        body: {
+          vi: "Form có thể gửi số lẻ, khoản không dương, hoặc ngày lộn xộn. normalize làm tròn đồng, bỏ khoản không hợp lệ, xếp theo ngày, cùng ngày thì gửi trước rút sau, kẹp rolloverTimes trong 0..12. Máy tính không tin form một cách mù quáng. Đây là thuật toán làm sạch dữ liệu trước khi tính.",
+          en: "A form may send fractional amounts, non-positive moves, or unsorted dates. normalize rounds dong, drops invalid moves, sorts by date, runs deposits before withdrawals on the same day, and clamps rolloverTimes to 0..12. The engine does not trust the form blindly. This is a data-cleaning algorithm before computation.",
+        },
+        code: {
+          file: "app/src/lib/interest/simulate.ts",
+          excerpt: ".sort((left, right) => compareIso(left.date, right.date) || (left.kind === \"in\" ? -1 : 1))",
+        },
+      },
+      {
+        heading: { vi: "Thuật toán bảo mật", en: "Security algorithms" },
+        body: {
+          vi: "scrypt với salt làm chậm việc đoán mật khẩu. HMAC-SHA256 ký cookie: sửa một ký tự thì chữ ký sai. SHA-256 băm mã mời: lộ kho vẫn không dựng lại link. timingSafeEqual so khớp không để lộ bí mật qua thời gian. randomBytes và randomUUID tạo mã khó đoán. Mỗi thuật toán giải một việc: cất mật khẩu, giữ phiên, giữ lời mời, tạo định danh.",
+          en: "scrypt with a salt slows password guessing. HMAC-SHA256 signs the cookie: one changed character breaks the signature. SHA-256 hashes the invite token: a leaked store still cannot rebuild the link. timingSafeEqual compares without leaking a secret through timing. randomBytes and randomUUID make hard-to-guess values. Each algorithm has one job: store a password, keep a session, keep an invite, create an id.",
+        },
+        facts: [
+          {
+            name: { vi: "scrypt", en: "scrypt" },
+            use: { vi: "Băm mật khẩu", en: "Hash passwords" },
+            why: { vi: "Lộ kho vẫn không ra mật khẩu gốc", en: "A leaked store still does not reveal the password" },
+          },
+          {
+            name: { vi: "HMAC-SHA256", en: "HMAC-SHA256" },
+            use: { vi: "Ký cookie phiên", en: "Sign the session cookie" },
+            why: { vi: "Cookie bị sửa thì bị từ chối", en: "A tampered cookie is rejected" },
+          },
+          {
+            name: { vi: "SHA-256", en: "SHA-256" },
+            use: { vi: "Băm mã mời", en: "Hash invite tokens" },
+            why: { vi: "Kho không giữ link gốc", en: "The store does not keep the raw link" },
+          },
+        ],
+      },
+    ],
+    practice: [
+      {
+        vi: "Chọn một thuật toán. Viết ba dòng: bài toán, đầu vào, đầu ra. Rồi chỉ đúng hàm trong code.",
+        en: "Pick one algorithm. Write three lines: problem, input, output. Then point to the function in the code.",
+      },
+    ],
+  },
+  {
+    id: "khoi-dong",
+    order: 6,
     minutes: 25,
     title: { vi: "Từ index.html đến cây React", en: "From index.html to the React tree" },
     goal: {
@@ -152,7 +453,7 @@ export const LEARN_LESSONS: LearnLesson[] = [
   },
   {
     id: "dinh-tuyen",
-    order: 4,
+    order: 7,
     minutes: 25,
     title: { vi: "Đường dẫn, trang, và lớp vỏ", en: "Paths, pages, and the shell" },
     goal: {
@@ -168,7 +469,7 @@ export const LEARN_LESSONS: LearnLesson[] = [
         },
         code: {
           file: "app/src/App.tsx",
-          excerpt: '<Route path="/gia-lap" element={<SimulatePage />} />\n<Route path="/hoc" element={<LearnHomePage />} />\n<Route path="/hoc/moi/:token" element={<LearnInvitePage />} />',
+          excerpt: '<Route path="/gia-lap" element={<SimulatePage />} />\n...\n<Route path="/hoc" element={<LearnHomePage />} />\n<Route path="/hoc/moi/:token" element={<LearnInvitePage />} />',
         },
       },
       {
@@ -195,7 +496,7 @@ export const LEARN_LESSONS: LearnLesson[] = [
   },
   {
     id: "form-gia-lap",
-    order: 5,
+    order: 8,
     minutes: 30,
     title: { vi: "Form, state, và một lần chạy giả lập", en: "Form, state, and one simulation run" },
     goal: {
@@ -211,7 +512,7 @@ export const LEARN_LESSONS: LearnLesson[] = [
         },
         code: {
           file: "app/src/pages/SimulatePage.tsx",
-          excerpt: "const [draft, setDraft] = useState<ScenarioDraft>(() => loaded ?? freshDraft(productFromQuery(params.get(\"sp\"))))\nconst result = useMemo(() => (ran ? simulate(asInput(draft)) : null), [draft, ran])",
+          excerpt: "const [draft, setDraft] = useState<ScenarioDraft>(() => loaded ?? freshDraft(productFromQuery(params.get(\"sp\"))))\n...\nconst result = useMemo(() => (ran ? simulate(asInput(draft)) : null), [draft, ran])",
         },
       },
       {
@@ -242,7 +543,7 @@ export const LEARN_LESSONS: LearnLesson[] = [
   },
   {
     id: "may-tinh",
-    order: 6,
+    order: 9,
     minutes: 35,
     title: { vi: "Cửa vào của máy tính lãi", en: "The interest engine doorway" },
     goal: {
@@ -285,7 +586,7 @@ export const LEARN_LESSONS: LearnLesson[] = [
   },
   {
     id: "lich-va-dong",
-    order: 7,
+    order: 10,
     minutes: 30,
     title: { vi: "Lịch, đồng, và làm tròn", en: "Calendar, dong, and rounding" },
     goal: {
@@ -332,7 +633,7 @@ export const LEARN_LESSONS: LearnLesson[] = [
   },
   {
     id: "vong-ngay",
-    order: 8,
+    order: 11,
     minutes: 40,
     title: { vi: "Sổ lots và vòng từng ngày", en: "Lots and the day-by-day loop" },
     goal: {
@@ -359,7 +660,7 @@ export const LEARN_LESSONS: LearnLesson[] = [
         },
         code: {
           file: "app/src/lib/interest/simulate.ts",
-          excerpt: "for (let date = from; compareIso(date, toExclusive) < 0; date = addDays(date, 1)) {\n  if (date !== from) applyMoves(book, input, date, demandLike)\n  if (periodStart && maturity) maybeSchedulePay(book, payout, periodStart, maturity, date)\n  const interest = dailyInterest(base, rate)\n}",
+          excerpt: "for (let date = from; compareIso(date, toExclusive) < 0; date = addDays(date, 1)) {\n    if (date !== from) applyMoves(book, input, date, demandLike)\n    if (periodStart && maturity) maybeSchedulePay(book, payout, periodStart, maturity, date)\n    const balance = total(book)\n    const rate = rateOf(balance)\n    const base = payout === \"prepaid\" ? prepaidDailyBase(book) : balance\n    const interest = dailyInterest(base, rate)",
         },
       },
       {
@@ -379,7 +680,7 @@ export const LEARN_LESSONS: LearnLesson[] = [
   },
   {
     id: "dang-nhap",
-    order: 9,
+    order: 12,
     minutes: 35,
     title: { vi: "Đăng nhập, cookie, và điều phối API", en: "Sign-in, cookies, and API dispatch" },
     goal: {
@@ -390,19 +691,19 @@ export const LEARN_LESSONS: LearnLesson[] = [
       {
         heading: { vi: "Mật khẩu không đi vào giao diện sau khi gửi", en: "The password leaves the UI after submit" },
         body: {
-          vi: "LoginPage gửi email và mật khẩu bằng api(), luôn kèm credentials: include. Máy chủ băm mật khẩu bằng scrypt, so khớp, rồi đặt cookie savin_session. Cookie HttpOnly: JavaScript trên trang không đọc được. SameSite=Lax giảm gửi cookie từ trang khác.",
-          en: "LoginPage sends email and password through api(), always with credentials: include. The server hashes with scrypt, compares, then sets the savin_session cookie. HttpOnly means page JavaScript cannot read it. SameSite=Lax reduces cookie sending from other sites.",
+          vi: "LoginPage gửi email và mật khẩu bằng api(), luôn kèm credentials: include. Tài khoản thường: máy chủ kiểm mật khẩu bằng scrypt trên bản băm đã lưu. Admin: máy chủ so ADMIN_PASSWORD, không dùng bản băm user. Đúng thì đặt cookie savin_session. Cookie HttpOnly: JavaScript trên trang không đọc được. SameSite=Lax giảm gửi cookie từ trang khác.",
+          en: "LoginPage sends email and password through api(), always with credentials: include. For a normal account, the server checks the password with scrypt against the stored hash. For admin, the server compares ADMIN_PASSWORD and does not use a user hash. If it matches, the server sets the savin_session cookie. HttpOnly means page JavaScript cannot read it. SameSite=Lax reduces cookie sending from other sites.",
         },
         code: {
           file: "app/src/lib/api.ts",
-          excerpt: 'const response = await fetch(path, {\n  ...init,\n  credentials: "include",\n  cache: "no-store",\n})',
+          excerpt: 'const response = await fetch(path, {\n    ...init,\n    credentials: "include",\n    cache: "no-store",\n    headers: {\n      "content-type": "application/json",\n      ...(init?.headers ?? {}),\n    },\n  })',
         },
       },
       {
         heading: { vi: "Phiên là chữ ký, không phải chỗ chứa mật khẩu", en: "A session is a signature, not a password store" },
         body: {
-          vi: "session.ts ký payload gồm id người dùng và hạn dùng bằng HMAC-SHA256 với SESSION_SECRET. Mỗi API đọc cookie, kiểm chữ ký, rồi tìm user. GET /api/auth/me khi chưa đăng nhập trả { user: null }, không trả lỗi. Giao diện dựa vào đó để vẽ menu.",
-          en: "session.ts signs a payload of user id and expiry with HMAC-SHA256 and SESSION_SECRET. Each API reads the cookie, checks the signature, then finds the user. GET /api/auth/me returns { user: null } when signed out, not an error. The UI uses that to draw the menu.",
+          vi: "session.ts ký payload gồm id người dùng và hạn dùng bằng HMAC-SHA256 với SESSION_SECRET. API cần biết người dùng thì đọc cookie, kiểm chữ ký, rồi tìm user. GET /api/auth/me khi chưa đăng nhập trả { user: null }, không trả lỗi. Giao diện dựa vào đó để vẽ menu.",
+          en: "session.ts signs a payload of user id and expiry with HMAC-SHA256 and SESSION_SECRET. An API that needs a user reads the cookie, checks the signature, then finds the user. GET /api/auth/me returns { user: null } when signed out, not an error. The UI uses that to draw the menu.",
         },
       },
       {
@@ -426,7 +727,7 @@ export const LEARN_LESSONS: LearnLesson[] = [
   },
   {
     id: "luu-va-trien-khai",
-    order: 10,
+    order: 13,
     minutes: 30,
     title: { vi: "Lưu kịch bản, Neon, và hai môi trường", en: "Saving scenarios, Neon, and two environments" },
     goal: {
@@ -465,7 +766,7 @@ export const LEARN_LESSONS: LearnLesson[] = [
   },
   {
     id: "doc-cho-lech",
-    order: 11,
+    order: 14,
     minutes: 40,
     title: { vi: "Đọc chỗ quy tắc và code chưa khớp", en: "Reading where rules and code still diverge" },
     goal: {
@@ -515,7 +816,7 @@ export const LEARN_LESSONS: LearnLesson[] = [
   },
   {
     id: "loi-moi",
-    order: 12,
+    order: 15,
     minutes: 30,
     title: { vi: "Lời mời lớp học như một bài phân quyền", en: "Course invites as an authorization lesson" },
     goal: {

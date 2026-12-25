@@ -11,7 +11,13 @@ type Lesson = {
   minutes: number
   title: Pair
   goal: Pair
-  sections: { heading: Pair; body: Pair; code?: { file: string; excerpt: string } }[]
+  sections: {
+    heading: Pair
+    body: Pair
+    code?: { file: string; excerpt: string }
+    diagram?: { caption: Pair; steps: Pair[] }
+    facts?: { name: Pair; use: Pair; why: Pair }[]
+  }[]
   practice: Pair[]
 }
 
@@ -92,6 +98,42 @@ export function LearnLessonPage() {
               <p>
                 <CopyText pair={section.body} stack />
               </p>
+              {section.facts && section.facts.length > 0 && (
+                <div className="table-wrap learn-facts">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th><CopyText pair={copy.learnFactName} /></th>
+                        <th><CopyText pair={copy.learnFactUse} /></th>
+                        <th><CopyText pair={copy.learnFactWhy} /></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {section.facts.map((row) => (
+                        <tr key={row.name.vi}>
+                          <td><CopyText pair={row.name} stack /></td>
+                          <td><CopyText pair={row.use} stack /></td>
+                          <td><CopyText pair={row.why} stack /></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {section.diagram && section.diagram.steps.length > 0 && (
+                <figure className="learn-flow">
+                  <figcaption>
+                    <CopyText pair={section.diagram.caption} stack />
+                  </figcaption>
+                  <ol>
+                    {section.diagram.steps.map((step, index) => (
+                      <li key={`${section.heading.vi}-${index}`}>
+                        <CopyText pair={step} stack />
+                      </li>
+                    ))}
+                  </ol>
+                </figure>
+              )}
               {section.code && (
                 <figure className="learn-code">
                   <figcaption>{section.code.file}</figcaption>

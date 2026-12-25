@@ -221,7 +221,22 @@ button, input, select { font: inherit; }
   font-size: 0.88rem;
 }
 .learn-facts { margin-top: 0.8rem; }
-.learn-facts td { white-space: normal; vertical-align: top; }
+.learn-facts td { white-space: normal; vertical-align: top; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .learn-facts table,
+  .learn-facts tbody,
+  .learn-facts tr,
+  .learn-facts td { display: block; width: 100%; }
+  .learn-facts thead { display: none; }
+  .learn-facts tr {
+    margin: 0 0 0.7rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #c9d7cf;
+    background: #f7fbf8;
+  }
+  .learn-facts td { border: 0; padding: 0.12rem 0; }
+  .learn-facts td:first-child { font-weight: 700; }
+}
 .learn-flow {
   margin: 0.8rem 0 0;
   padding: 0.8rem 0.9rem;

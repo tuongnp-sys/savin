@@ -56,6 +56,11 @@ export function AccountMenu() {
       {open && (
         <div className="account-pop" role="menu">
           <strong className="account-email">{user.email}</strong>
+          {user.learnAccess && (
+            <Link to="/hoc" role="menuitem" onClick={() => setOpen(false)}>
+              <CopyText pair={copy.learnNav} />
+            </Link>
+          )}
           {user.role === "admin" && (
             <Link to="/quan-tri" role="menuitem" onClick={() => setOpen(false)}>
               <CopyText pair={copy.adminPage} />

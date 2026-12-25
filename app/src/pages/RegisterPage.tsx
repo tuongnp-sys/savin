@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
+import { safeNext, withNext } from "../lib/next"
 import { AuthAvatar } from "../components/AuthAvatar"
 import { CopyText } from "../components/LangText"
 import { PasswordField } from "../components/PasswordField"
@@ -11,6 +12,8 @@ export function RegisterPage() {
   const { register } = useAccount()
   const { mode } = useLocale()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const next = safeNext(params.get("next"))
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState<"invalid" | "exists" | "reserved" | null>(null)
@@ -26,7 +29,7 @@ export function RegisterPage() {
       setError(code === "exists" || code === "reserved" ? code : "invalid")
       return
     }
-    navigate("/")
+    navigate(next)
   }
 
   const message = error === "exists" ? copy.exists : error === "reserved" ? copy.reserved : copy.badRegister
@@ -52,7 +55,7 @@ export function RegisterPage() {
         </button>
       </form>
       <p className="auth-switch">
-        <Link to="/dang-nhap">
+        <Link to={withNext("/dang-nhap", next)}>
           <CopyText pair={copy.login} />
         </Link>
       </p>

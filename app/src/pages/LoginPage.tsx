@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
+import { safeNext, withNext } from "../lib/next"
 import { AuthAvatar } from "../components/AuthAvatar"
 import { CopyText } from "../components/LangText"
 import { PasswordField } from "../components/PasswordField"
@@ -11,6 +12,8 @@ export function LoginPage() {
   const { signIn } = useAccount()
   const { mode } = useLocale()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const next = safeNext(params.get("next"))
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState(false)
@@ -26,7 +29,7 @@ export function LoginPage() {
       setError(true)
       return
     }
-    navigate("/")
+    navigate(next)
   }
 
   return (
@@ -50,7 +53,7 @@ export function LoginPage() {
         </button>
       </form>
       <p className="auth-switch">
-        <Link to="/dang-ky">
+        <Link to={withNext("/dang-ky", next)}>
           <CopyText pair={copy.register} />
         </Link>
       </p>

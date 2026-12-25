@@ -53,4 +53,21 @@ async function migrate() {
     created_at timestamptz not null default now()
   )`
   await db`create index if not exists scenarios_by_user on scenarios (user_id, created_at desc)`
+  await db`create table if not exists learn_invites (
+    id uuid primary key,
+    token_hash text not null unique,
+    label text not null,
+    created_by uuid not null references users(id) on delete cascade,
+    created_at timestamptz not null default now(),
+    expires_at timestamptz not null,
+    revoked_at timestamptz,
+    redeemed_by uuid references users(id) on delete set null,
+    redeemed_at timestamptz
+  )`
+  await db`create table if not exists learn_access (
+    user_id uuid primary key references users(id) on delete cascade,
+    invite_id uuid references learn_invites(id) on delete set null,
+    granted_at timestamptz not null default now(),
+    revoked_at timestamptz
+  )`
 }

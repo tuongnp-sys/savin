@@ -1,11 +1,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 import { api } from "./api"
 
-export type AccountUser = { id: string; email: string; role: "admin" | "user" }
+export type AccountUser = { id: string; email: string; role: "admin" | "user"; learnAccess: boolean }
 
 type AccountValue = {
   user: AccountUser | null
   ready: boolean
+  refresh: () => Promise<void>
   signIn: (email: string, password: string) => Promise<string | null>
   register: (email: string, password: string) => Promise<string | null>
   signOut: () => Promise<void>
@@ -17,7 +18,12 @@ function asUser(value: unknown): AccountUser | null {
   if (!value || typeof value !== "object") return null
   const row = value as AccountUser
   if (!row.id || !row.email) return null
-  return { id: row.id, email: row.email, role: row.role === "admin" ? "admin" : "user" }
+  return {
+    id: row.id,
+    email: row.email,
+    role: row.role === "admin" ? "admin" : "user",
+    learnAccess: row.role === "admin" || row.learnAccess === true,
+  }
 }
 
 export function AccountProvider({ children }: { children: ReactNode }) {
@@ -36,9 +42,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  async function refresh() {
+    const result = await api("/api/auth/me")
+    setUser(asUser(result.data.user))
+    setReady(true)
+  }
+
   const value: AccountValue = {
     user,
     ready,
+    refresh,
     async signIn(email, password) {
       const result = await api("/api/auth/login", {
         method: "POST",

@@ -10,7 +10,17 @@ import { useLocale } from "../lib/locale"
 type Overview = { users: number; admins: number; scenarios: number; database: boolean }
 type UserRow = { id: string; email: string; role: "admin" | "user"; createdAt: string; scenarioCount: number }
 type ScenarioRow = { id: string; userId: string; email: string; name: string; createdAt: string }
-type Tab = "overview" | "users" | "scenarios"
+type InviteRow = {
+  id: string
+  label: string
+  createdAt: string
+  expiresAt: string
+  status: "open" | "used" | "expired" | "revoked"
+  redeemedEmail: string | null
+  redeemedAt: string | null
+}
+type LearnerRow = { userId: string; email: string; grantedAt: string; inviteLabel: string | null }
+type Tab = "overview" | "users" | "scenarios" | "learn"
 
 export function AdminPage() {
   const { user, ready } = useAccount()
@@ -19,19 +29,26 @@ export function AdminPage() {
   const [overview, setOverview] = useState<Overview | null>(null)
   const [users, setUsers] = useState<UserRow[]>([])
   const [scenarios, setScenarios] = useState<ScenarioRow[]>([])
+  const [invites, setInvites] = useState<InviteRow[]>([])
+  const [learners, setLearners] = useState<LearnerRow[]>([])
+  const [inviteLabel, setInviteLabel] = useState("")
+  const [inviteDays, setInviteDays] = useState(14)
+  const [freshLink, setFreshLink] = useState("")
+  const [copied, setCopied] = useState(false)
   const [query, setQuery] = useState("")
   const [error, setError] = useState<"load" | "self" | null>(null)
   const [busy, setBusy] = useState(false)
 
   async function load() {
     setBusy(true)
-    const [over, userList, scenarioList] = await Promise.all([
+    const [over, userList, scenarioList, learn] = await Promise.all([
       api("/api/admin/overview"),
       api("/api/admin/users"),
       api("/api/admin/scenarios"),
+      api("/api/admin/learn"),
     ])
     setBusy(false)
-    if (!over.ok || !userList.ok || !scenarioList.ok) {
+    if (!over.ok || !userList.ok || !scenarioList.ok || !learn.ok) {
       setError("load")
       return
     }
@@ -39,6 +56,8 @@ export function AdminPage() {
     setOverview(over.data as unknown as Overview)
     setUsers((userList.data.users as UserRow[] | undefined) ?? [])
     setScenarios((scenarioList.data.scenarios as ScenarioRow[] | undefined) ?? [])
+    setInvites((learn.data.invites as InviteRow[] | undefined) ?? [])
+    setLearners((learn.data.learners as LearnerRow[] | undefined) ?? [])
   }
 
   useEffect(() => {
@@ -106,6 +125,56 @@ export function AdminPage() {
     await load()
   }
 
+  async function createInvite() {
+    setBusy(true)
+    const result = await api("/api/admin/learn", {
+      method: "POST",
+      body: JSON.stringify({ label: inviteLabel, days: inviteDays }),
+    })
+    setBusy(false)
+    if (!result.ok || typeof result.data.path !== "string") {
+      setError("load")
+      return
+    }
+    setFreshLink(`${window.location.origin}${result.data.path}`)
+    setCopied(false)
+    setInviteLabel("")
+    await load()
+  }
+
+  async function copyInvite() {
+    if (!freshLink) return
+    await navigator.clipboard.writeText(freshLink)
+    setCopied(true)
+  }
+
+  async function revokeInvite(id: string) {
+    if (!confirmDelete()) return
+    const result = await api(`/api/admin/learn?id=${encodeURIComponent(id)}`, { method: "DELETE" })
+    if (!result.ok) {
+      setError("load")
+      return
+    }
+    await load()
+  }
+
+  async function cutAccess(userId: string) {
+    if (!confirmDelete()) return
+    const result = await api(`/api/admin/learn?userId=${encodeURIComponent(userId)}`, { method: "DELETE" })
+    if (!result.ok) {
+      setError("load")
+      return
+    }
+    await load()
+  }
+
+  function inviteStatus(status: InviteRow["status"]) {
+    if (status === "used") return copy.inviteUsed
+    if (status === "expired") return copy.inviteExpired
+    if (status === "revoked") return copy.inviteRevoked
+    return copy.inviteOpen
+  }
+
   return (
     <div className="admin-shell">
       <aside className="admin-side">
@@ -123,6 +192,9 @@ export function AdminPage() {
           <button type="button" className={tab === "scenarios" ? "is-on" : undefined} onClick={() => { setTab("scenarios"); setQuery("") }}>
             <CopyText pair={copy.scenariosNav} />
           </button>
+          <button type="button" className={tab === "learn" ? "is-on" : undefined} onClick={() => { setTab("learn"); setQuery("") }}>
+            <CopyText pair={copy.learnNav} />
+          </button>
         </nav>
         <Link to="/" className="admin-back">
           <CopyText pair={copy.backToSite} />
@@ -132,7 +204,7 @@ export function AdminPage() {
         <div className="admin-head">
           <div>
             <h1>
-              <CopyText pair={tab === "overview" ? copy.overview : tab === "users" ? copy.usersNav : copy.scenariosNav} stack />
+              <CopyText pair={tab === "overview" ? copy.overview : tab === "users" ? copy.usersNav : tab === "scenarios" ? copy.scenariosNav : copy.learnNav} stack />
             </h1>
             <p className="admin-lead">
               <CopyText pair={copy.adminLead} />
@@ -266,6 +338,118 @@ export function AdminPage() {
               </table>
             </div>
           )
+        )}
+        {tab === "learn" && (
+          <>
+            <form
+              className="account-form invite-form"
+              onSubmit={(event) => {
+                event.preventDefault()
+                void createInvite()
+              }}
+            >
+              <label>
+                <CopyText pair={copy.inviteLabel} />
+                <input value={inviteLabel} onChange={(event) => setInviteLabel(event.target.value)} maxLength={80} />
+              </label>
+              <label>
+                <CopyText pair={copy.inviteDays} />
+                <input
+                  type="number"
+                  min={1}
+                  max={90}
+                  value={inviteDays}
+                  onChange={(event) => setInviteDays(Number(event.target.value) || 14)}
+                />
+              </label>
+              <button type="submit" disabled={busy}>
+                <CopyText pair={copy.inviteCreate} />
+              </button>
+            </form>
+            <p className="admin-lead">
+              <CopyText pair={copy.inviteHint} stack />
+            </p>
+            {freshLink && (
+              <div className="card invite-fresh">
+                <p className="invite-link">{freshLink}</p>
+                <button type="button" onClick={() => void copyInvite()}>
+                  <CopyText pair={copy.inviteCopy} />
+                </button>
+                {copied && (
+                  <p>
+                    <CopyText pair={copy.inviteCopied} />
+                  </p>
+                )}
+              </div>
+            )}
+            {invites.length === 0 ? (
+              <p className="card"><CopyText pair={copy.inviteEmpty} /></p>
+            ) : (
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th><CopyText pair={copy.inviteLabel} /></th>
+                      <th><CopyText pair={copy.inviteStatus} /></th>
+                      <th><CopyText pair={copy.expiresAt} /></th>
+                      <th><CopyText pair={copy.email} /></th>
+                      <th><CopyText pair={copy.actions} /></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {invites.map((row) => (
+                      <tr key={row.id}>
+                        <td>{row.label}</td>
+                        <td><CopyText pair={inviteStatus(row.status)} /></td>
+                        <td>{row.expiresAt.slice(0, 10)}</td>
+                        <td>{row.redeemedEmail ?? "—"}</td>
+                        <td>
+                          {row.status === "open" && (
+                            <button type="button" className="is-danger" onClick={() => void revokeInvite(row.id)}>
+                              <CopyText pair={copy.inviteRevoke} />
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <h2>
+              <CopyText pair={copy.inviteLearners} stack />
+            </h2>
+            {learners.length === 0 ? (
+              <p className="card"><CopyText pair={copy.emptyUsers} /></p>
+            ) : (
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th><CopyText pair={copy.email} /></th>
+                      <th><CopyText pair={copy.inviteLabel} /></th>
+                      <th><CopyText pair={copy.createdAt} /></th>
+                      <th><CopyText pair={copy.actions} /></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {learners.map((row) => (
+                      <tr key={row.userId}>
+                        <td>{row.email}</td>
+                        <td>{row.inviteLabel ?? "—"}</td>
+                        <td>{row.grantedAt.slice(0, 10)}</td>
+                        <td>
+                          <button type="button" className="is-danger" onClick={() => void cutAccess(row.userId)}>
+                            <CopyText pair={copy.inviteCut} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
         )}
         {tab === "scenarios" && (
           visibleScenarios.length === 0 ? (

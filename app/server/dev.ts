@@ -15,6 +15,13 @@ const routes: Record<string, string> = {
   "DELETE /api/admin/users": "admin.users.delete",
   "GET /api/admin/scenarios": "admin.scenarios.get",
   "DELETE /api/admin/scenarios": "admin.scenarios.delete",
+  "GET /api/admin/learn": "admin.learn.get",
+  "POST /api/admin/learn": "admin.learn.post",
+  "DELETE /api/admin/learn": "admin.learn.delete",
+  "GET /api/learn/invite": "learn.invite",
+  "POST /api/learn/redeem": "learn.redeem",
+  "GET /api/learn/lessons": "learn.lessons",
+  "GET /api/learn/lesson": "learn.lesson",
 }
 
 export function apiMiddleware(req: IncomingMessage, res: ServerResponse, next: (error?: unknown) => void) {

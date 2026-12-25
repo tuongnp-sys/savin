@@ -27,6 +27,11 @@ export function Shell({ children }: { children: ReactNode }) {
           <NavLink to="/kich-ban">
             <CopyText pair={copy.saved} />
           </NavLink>
+          {user?.learnAccess && (
+            <NavLink to="/hoc">
+              <CopyText pair={copy.learnNav} />
+            </NavLink>
+          )}
           {user?.role === "admin" && (
             <NavLink to="/quan-tri">
               <CopyText pair={copy.adminPage} />

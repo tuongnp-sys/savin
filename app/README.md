@@ -24,4 +24,6 @@ Người dùng thường đăng nhập bằng email và mật khẩu đã đăng
 
 Trên Vercel, đặt Root Directory là `app`, rồi thêm `DATABASE_URL`, `SESSION_SECRET`, `ADMIN_EMAIL` và `ADMIN_PASSWORD` trong Environment Variables. GitHub không chứa secret.
 
-Đăng nhập `ADMIN_EMAIL` với `ADMIN_PASSWORD` rồi vào `/quan-tri` để xem tổng quan, người dùng và kịch bản.
+Đăng nhập `ADMIN_EMAIL` với `ADMIN_PASSWORD` rồi vào `/quan-tri` để xem tổng quan, người dùng, kịch bản và lời mời lớp học.
+
+Lớp học `/hoc` chỉ mở cho quản trị và người nhận lời mời. Admin tạo link tại `/quan-tri`, sao chép, rồi gửi qua email hoặc Zalo. Nội dung bài nằm trên máy chủ, không nằm trong gói giao diện công khai.

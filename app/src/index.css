@@ -191,6 +191,30 @@ button, input, select { font: inherit; }
 }
 .role-pill.is-admin { background: #1c4a3a; color: #f4ecdf; }
 .muted { color: #4d6358; }
+.invite-form { max-width: 420px; margin-bottom: 0.8rem; }
+.invite-fresh { margin: 0.8rem 0 1rem; display: grid; gap: 0.6rem; }
+.invite-link { margin: 0; word-break: break-all; }
+.learn-page { max-width: 860px; }
+.learn-list { list-style: none; padding: 0; display: grid; gap: 0.9rem; }
+.learn-list h2 { margin: 0.2rem 0 0.45rem; font-size: 1.2rem; }
+.learn-list a { text-decoration: none; }
+.learn-section { margin-top: 1.4rem; }
+.learn-section p { margin: 0.4rem 0 0; }
+.learn-code {
+  margin: 0.8rem 0 0;
+  background: #16382c;
+  color: #f4ecdf;
+  padding: 0.8rem 0.9rem;
+  overflow-x: auto;
+}
+.learn-code figcaption { color: #e4c07a; font-size: 0.86rem; margin-bottom: 0.45rem; }
+.learn-code pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.88rem;
+}
 button.is-danger { background: #8f2d2d; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -276,7 +300,7 @@ th, td { border-bottom: 1px solid #c9d7cf; padding: 0.4rem 0.45rem; text-align: 
   .move-row { grid-template-columns: 1fr; }
   .mast-tools { margin-left: auto; }
   .admin-shell { grid-template-columns: 1fr; }
-  .admin-side nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-side nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-side nav button { text-align: center; padding: 0.45rem 0.3rem; }
   .admin-main { padding: 1.1rem 1rem 2.4rem; }
 }

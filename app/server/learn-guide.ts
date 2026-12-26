@@ -1,4 +1,7 @@
 import type { Pair } from "./learn-content.js"
+import { LEARN_PROMPT, type LearnGuidePrompt } from "./learn-prompt.js"
+
+export type { LearnGuidePrompt }
 
 export type LearnGuideLink = { to: string; label: Pair }
 
@@ -51,6 +54,7 @@ export type LearnGuide = {
   finish: Pair[]
   links: LearnGuideLink[]
   fast: LearnGuideFast
+  prompt: LearnGuidePrompt
 }
 
 export const LEARN_GUIDE: LearnGuide = {
@@ -398,6 +402,7 @@ export const LEARN_GUIDE: LearnGuide = {
       { vi: "Viết được một chỗ AI nói lệch, kèm số bạn tự chạy.", en: "You can write one place where the AI diverged, with a number you ran yourself." },
     ],
   },
+  prompt: LEARN_PROMPT,
 }
 
 export function missionForLesson(lessonId: string) {

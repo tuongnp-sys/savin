@@ -200,7 +200,7 @@ button, input, select { font: inherit; }
 .invite-link { margin: 0; word-break: break-all; }
 .learn-page { max-width: 860px; }
 .learn-guide { display: grid; gap: 1rem; margin: 1.1rem 0 1.6rem; }
-.learn-path { display: inline-flex; border: 1px solid #1c4a3a; margin-top: 0.55rem; }
+.learn-path { display: inline-flex; flex-wrap: wrap; border: 1px solid #1c4a3a; margin-top: 0.55rem; }
 .learn-path button {
   background: transparent;
   color: #1c4a3a;
@@ -241,6 +241,36 @@ button, input, select { font: inherit; }
 }
 .learn-check.is-on { background: #1c4a3a; color: #f4ecdf; }
 .learn-check.is-on .copy-en { color: #e4c07a; }
+.learn-prompt {
+  margin: 0.7rem 0 0;
+  background: #16382c;
+  color: #f4ecdf;
+  padding: 0.8rem 0.9rem;
+  overflow-x: auto;
+}
+.learn-prompt figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.8rem;
+  align-items: center;
+  justify-content: space-between;
+  color: #e4c07a;
+  font-size: 0.86rem;
+  margin-bottom: 0.45rem;
+}
+.learn-prompt pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.88rem;
+}
+.learn-prompt-copy {
+  background: transparent;
+  color: #f4ecdf;
+  border: 1px solid #e4c07a;
+  padding: 0.2rem 0.55rem;
+}
 .learn-list { list-style: none; padding: 0; display: grid; gap: 0.9rem; }
 .learn-list h2 { margin: 0.2rem 0 0.45rem; font-size: 1.2rem; }
 .card h3 { margin-top: 0; }

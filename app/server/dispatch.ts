@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto"
 import { findLearnLesson, listLearnCards } from "./learn-content.js"
-import { LEARN_GUIDE, missionForLesson } from "./learn-guide.js"
+import { LEARN_GUIDE, loopForLesson, missionForLesson } from "./learn-guide.js"
 import { hashPassword, sameSecret, verifyPassword } from "./password.js"
 import { clearCookie, readSession, sessionCookie } from "./session.js"
 import {
@@ -366,11 +366,13 @@ export async function dispatch(
     const lesson = findLearnLesson(id)
     if (!lesson) return { status: 404, body: { error: "missing" } }
     const mission = missionForLesson(id)
+    const loop = loopForLesson(id)
     return {
       status: 200,
       body: {
         lesson,
         mission: mission ? { id: mission.id, order: mission.order, title: mission.title } : null,
+        loop: loop ? { id: loop.id, order: loop.order, title: loop.title } : null,
       },
     }
   }

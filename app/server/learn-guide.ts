@@ -22,6 +22,26 @@ export type LearnGuideSession = {
   output: Pair
 }
 
+export type LearnGuideLoop = {
+  id: string
+  order: number
+  title: Pair
+  doFirst: Pair
+  ask: Pair
+  verify: Pair
+  lessonIds: string[]
+  doneWhen: Pair[]
+  output: Pair
+}
+
+export type LearnGuideFast = {
+  intent: Pair
+  rules: Pair[]
+  rhythm: Pair[]
+  loops: LearnGuideLoop[]
+  finish: Pair[]
+}
+
 export type LearnGuide = {
   intent: Pair
   rules: Pair[]
@@ -30,6 +50,7 @@ export type LearnGuide = {
   sessions: LearnGuideSession[]
   finish: Pair[]
   links: LearnGuideLink[]
+  fast: LearnGuideFast
 }
 
 export const LEARN_GUIDE: LearnGuide = {
@@ -254,8 +275,135 @@ export const LEARN_GUIDE: LearnGuide = {
     { to: "/so-sanh", label: { vi: "Mở so sánh", en: "Open compare" } },
     { to: "/dang-nhap?next=/hoc", label: { vi: "Mở đăng nhập", en: "Open sign-in" } },
   ],
+  fast: {
+    intent: {
+      vi: "Đi nhanh: AI chỉ đường, bạn chạy app và đối chứng. Mỗi vòng lần một việc đến cùng. Chỉ mở bài khi phiếu chưa viết được. Số liệu giả lập, không dùng để gửi tiền thật.",
+      en: "Fast path: the AI points, you run the app and check. Each loop follows one job to the end. Open a lesson only when the note will not write. Figures are simulated, not for a real deposit.",
+    },
+    rules: [
+      { vi: "AI được đề xuất file và hàm. Bạn phải mở đúng file đó.", en: "The AI may suggest a file and a function. You must open that file." },
+      { vi: "Số lãi lấy từ bảng giả lập. Lời AI chưa phải kết quả.", en: "Interest figures come from the simulation table. The AI wording is not the result." },
+      { vi: "Quy tắc trên trang giả lập thắng lời AI.", en: "The rules on the simulation page win over the AI." },
+      { vi: "AI nói khác bảng hoặc khác quy tắc thì ghi một phát hiện.", en: "If the AI disagrees with the table or the rules, write a finding." },
+      { vi: "Vòng này để hiểu và thẩm định. Không nhờ AI sửa máy tính lãi.", en: "This loop is for understanding and auditing. Do not ask the AI to change the interest engine." },
+    ],
+    rhythm: [
+      { vi: "8 phút làm trên app", en: "8 minutes in the app" },
+      { vi: "12 phút hỏi AI ba câu", en: "12 minutes asking the AI three questions" },
+      { vi: "25 phút tự đối chứng", en: "25 minutes checking yourself" },
+      { vi: "15 phút viết phiếu", en: "15 minutes writing the note" },
+      { vi: "Mở bài khi phiếu chưa viết được", en: "Open a lesson when the note will not write" },
+    ],
+    loops: [
+      {
+        id: "f1",
+        order: 1,
+        title: { vi: "Vòng 1 · App và cây thư mục", en: "Loop 1 · The app and the folder tree" },
+        doFirst: {
+          vi: "Chạy một giả lập, so hai kịch bản, đổi VI / EN.",
+          en: "Run one simulation, compare two scenarios, switch VI / EN.",
+        },
+        ask: {
+          vi: "Việc này bắt đầu ở file nào, dữ liệu đi qua hàm nào, chỗ lưu nằm đâu.",
+          en: "Which file starts this job, which function the data passes through, and where it is stored.",
+        },
+        verify: {
+          vi: "Mở app/src, app/server, và app/api. Nói được Savin viết bằng module, hàm, và component.",
+          en: "Open app/src, app/server, and app/api. Say that Savin is written as modules, functions, and components.",
+        },
+        lessonIds: ["ho-so", "cay-thu-muc", "ngon-ngu-du-lieu", "cach-viet"],
+        doneWhen: [
+          { vi: "Chỉ được ba thư mục chính.", en: "You can point to the three main folders." },
+          { vi: "Viết được bốn ô cho một lần giả lập.", en: "You can write the four boxes for one simulation." },
+          { vi: "Phiếu có một câu: AI nói gì, mình kiểm ra gì.", en: "The note has one line: what the AI said, and what you checked." },
+        ],
+        output: { vi: "Phiếu vòng 1 đã đối chứng", en: "A checked loop-1 note" },
+      },
+      {
+        id: "f2",
+        order: 2,
+        title: { vi: "Vòng 2 · Một cú bấm", en: "Loop 2 · One click" },
+        doFirst: {
+          vi: "Mở tab Mạng. Mở trang, chạy giả lập, đăng nhập. Đánh số request.",
+          en: "Open the Network tab. Open a page, run a simulation, sign in. Number the requests.",
+        },
+        ask: {
+          vi: "Cú bấm này có gọi API không, request nào chạy trước, cookie đi cùng request nào.",
+          en: "Does this click call an API, which request runs first, and which request carries the cookie.",
+        },
+        verify: {
+          vi: "Vẽ luồng mở trang tới /api/auth/me. Nói được giả lập chạy trên trình duyệt.",
+          en: "Draw page open through /api/auth/me. Say that simulation runs in the browser.",
+        },
+        lessonIds: ["luong-chay", "khoi-dong", "dinh-tuyen", "form-gia-lap"],
+        doneWhen: [
+          { vi: "Sơ đồ request có đánh số.", en: "You have a numbered request diagram." },
+          { vi: "Tách được giả lập trên trình duyệt và lưu cần cookie.", en: "You can separate browser simulation from saving, which needs the cookie." },
+        ],
+        output: { vi: "Phiếu vòng 2 đã đối chứng", en: "A checked loop-2 note" },
+      },
+      {
+        id: "f3",
+        order: 3,
+        title: { vi: "Vòng 3 · Sổ lãi", en: "Loop 3 · The interest ledger" },
+        doFirst: {
+          vi: "Mở 5.000.000, gửi thêm sau 5 ngày, rút một phần. Rồi bấm Rút hôm nay.",
+          en: "Open 5,000,000, add money after 5 days, withdraw a part. Then press Withdraw today.",
+        },
+        ask: {
+          vi: "Ngày nào có lãi, lot nào bị rút trước, hàm nào tính lãi ngày.",
+          en: "Which day earns, which lot is withdrawn first, and which function computes daily interest.",
+        },
+        verify: {
+          vi: "Đối số trên bảng từng kỳ với lịch. Vẽ FIFO trên giấy.",
+          en: "Match ledger rows to the calendar. Draw FIFO on paper.",
+        },
+        lessonIds: ["thuat-toan", "may-tinh", "lich-va-dong", "vong-ngay"],
+        doneWhen: [
+          { vi: "Nói được ngày gửi có lãi, ngày tất toán không có lãi.", en: "You can say the deposit day earns and the settlement day does not." },
+          { vi: "Chỉ được làm tròn đồng, 0,5 lên.", en: "You can point to rounding to the dong, with 0.5 going up." },
+          { vi: "Vẽ được rút theo FIFO.", en: "You can draw a FIFO withdrawal." },
+        ],
+        output: { vi: "Phiếu vòng 3 đã đối chứng", en: "A checked loop-3 note" },
+      },
+      {
+        id: "f4",
+        order: 4,
+        title: { vi: "Vòng 4 · Cửa và thẩm định", en: "Loop 4 · The door and the audit" },
+        doFirst: {
+          vi: "Đăng xuất, gọi /api/auth/me, đăng nhập, lưu một kịch bản. Chạy một phát hiện ở bài đọc chỗ lệch.",
+          en: "Sign out, call /api/auth/me, sign in, save one scenario. Run one finding from the mismatch lesson.",
+        },
+        ask: {
+          vi: "Ai được lưu, hàng nào vừa sinh ra, if nào làm máy lệch quy tắc.",
+          en: "Who may save, which row was just written, and which if makes the engine leave the rule.",
+        },
+        verify: {
+          vi: "Chỉ users.id và scenarios.user_id. Viết phát hiện có số, có hàm, có if.",
+          en: "Point to users.id and scenarios.user_id. Write a finding with a number, a function, and an if.",
+        },
+        lessonIds: ["dang-nhap", "luu-va-trien-khai", "co-so-du-lieu", "doc-cho-lech", "loi-moi"],
+        doneWhen: [
+          { vi: "Tách được đăng nhập và phân quyền.", en: "You can separate sign-in from authorization." },
+          { vi: "Chỉ được user_id trên kịch bản vừa lưu.", en: "You can point to user_id on the scenario just saved." },
+          { vi: "Viết được một phát hiện có đầu vào, số quy tắc, số máy, hàm, và if.", en: "You can write a finding with input, rule number, engine number, function, and if." },
+        ],
+        output: { vi: "Phiếu vòng 4 đã đối chứng", en: "A checked loop-4 note" },
+      },
+    ],
+    finish: [
+      { vi: "Chạy giả lập và nói đầu vào đi qua hàm nào, sau khi đã mở file.", en: "Run a simulation and say which function the input passes through, after opening the file." },
+      { vi: "Chỉ chỗ lưu form, ngôn ngữ, phiên, và kịch bản.", en: "Point to where the form, language, session, and scenario are stored." },
+      { vi: "Đối được một số trên bảng với quy tắc trên trang.", en: "You can match one table number to the rule on the page." },
+      { vi: "Viết được một chỗ AI nói lệch, kèm số bạn tự chạy.", en: "You can write one place where the AI diverged, with a number you ran yourself." },
+    ],
+  },
 }
 
 export function missionForLesson(lessonId: string) {
   return LEARN_GUIDE.missions.find((mission) => mission.lessonIds.includes(lessonId)) ?? null
+}
+
+export function loopForLesson(lessonId: string) {
+  return LEARN_GUIDE.fast.loops.find((loop) => loop.lessonIds.includes(lessonId)) ?? null
 }

@@ -200,6 +200,16 @@ button, input, select { font: inherit; }
 .invite-link { margin: 0; word-break: break-all; }
 .learn-page { max-width: 860px; }
 .learn-guide { display: grid; gap: 1rem; margin: 1.1rem 0 1.6rem; }
+.learn-path { display: inline-flex; border: 1px solid #1c4a3a; margin-top: 0.55rem; }
+.learn-path button {
+  background: transparent;
+  color: #1c4a3a;
+  border: 0;
+  padding: 0.35rem 0.75rem;
+}
+.learn-path button + button { border-left: 1px solid #1c4a3a; }
+.learn-path button.is-on { background: #1c4a3a; color: #f4ecdf; }
+.learn-path button.is-on .copy-en { color: #e4c07a; }
 .learn-guide h2 { margin: 0.2rem 0 0.45rem; }
 .learn-guide ul, .learn-mission ul, .learn-session ul { margin: 0.35rem 0 0; padding-left: 1.15rem; }
 .learn-rhythm, .learn-session-list, .learn-mission-lessons { list-style: none; padding: 0; display: grid; gap: 0.55rem; }

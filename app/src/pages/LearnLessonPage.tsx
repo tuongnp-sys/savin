@@ -29,6 +29,7 @@ export function LearnLessonPage() {
   const [lesson, setLesson] = useState<Lesson | null>(null)
   const [cards, setCards] = useState<Card[]>([])
   const [mission, setMission] = useState<{ order: number; title: Pair } | null>(null)
+  const [loop, setLoop] = useState<{ order: number; title: Pair } | null>(null)
   const [error, setError] = useState(false)
 
   useEffect(() => {
@@ -43,6 +44,8 @@ export function LearnLessonPage() {
         setCards(Array.isArray(list.data.lessons) ? (list.data.lessons as Card[]) : [])
         const nextMission = one.data.mission as { order?: number; title?: Pair } | null | undefined
         setMission(nextMission && nextMission.order && nextMission.title ? { order: nextMission.order, title: nextMission.title } : null)
+        const nextLoop = one.data.loop as { order?: number; title?: Pair } | null | undefined
+        setLoop(nextLoop && nextLoop.order && nextLoop.title ? { order: nextLoop.order, title: nextLoop.title } : null)
       },
     )
   }, [user, lessonId])
@@ -92,10 +95,21 @@ export function LearnLessonPage() {
                 <CopyText pair={copy.learnMission} /> {mission.order}
               </>
             ) : null}
+            {loop ? (
+              <>
+                {" · "}
+                <CopyText pair={copy.learnLoop} /> {loop.order}
+              </>
+            ) : null}
           </p>
           {mission && (
             <p>
               <CopyText pair={mission.title} stack />
+            </p>
+          )}
+          {loop && (
+            <p>
+              <CopyText pair={loop.title} stack />
             </p>
           )}
           <h1>
